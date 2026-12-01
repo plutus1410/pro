@@ -1,0 +1,57 @@
+name: live-clips
+
+# Talk to Plutus (v68): the welcome and "let me check the report" recordings, in the guide's one voice (Kore), English and Hindi
+# (scripts/live_clips.py, words in audio/live/intro.json) -> audio/live/*.m4a, committed to main.
+# Started BY HAND (Actions -> live-clips -> Run workflow). 8 short files (2 welcomes + 6 fillers) fit in one run of the free
+# text-to-speech quota; if the quota runs out, it skips what exists and you run it again the next day.
+# Needs the repository secret GEMINI_API_KEY (Settings -> Secrets and variables -> Actions). Never put the key in a file.
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "intro or filler; empty = both"
+        default: ""
+      force:
+        description: "remake files that exist (type yes)"
+        default: ""
+
+concurrency:
+  group: live-clips
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+      KIND: ${{ inputs.kind }}
+      FORCE: ${{ inputs.force }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Make the recordings
+        run: |
+          set -euo pipefail
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          ARGS=()
+          if [ -n "${KIND}" ]; then ARGS+=(--kind "${KIND}"); fi
+          if [ "${FORCE}" = "yes" ]; then ARGS+=(--force); fi
+          python scripts/live_clips.py "${ARGS[@]}"
+      - name: Commit them
+        run: |
+          set -euo pipefail
+          git add audio/live/*.m4a 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no new recordings"; exit 0; fi
+          git -c user.name="plutus-live-clips" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Live recordings: $(git diff --cached --name-only | wc -l) new"
+          git pull --quiet --rebase origin "${GITHUB_REF_NAME}"
+          git push --quiet origin "HEAD:${GITHUB_REF_NAME}"
