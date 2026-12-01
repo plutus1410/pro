@@ -1,0 +1,6 @@
+{
+  "en": ["Hi, I'm Plutus. Ask me anything about this company: its numbers, its annual report or its con calls. You can interrupt me any time."],
+  "hi": ["नमस्ते, मैं प्लूटस हूँ। इस कंपनी के बारे में कुछ भी पूछिए: इसके आंकड़े, सालाना रिपोर्ट या कॉन कॉल। आप मुझे कभी भी बीच में रोक सकते हैं।"],
+  "filler_en": ["Let me check the report.", "One moment, looking that up.", "Let me find that in the documents."],
+  "filler_hi": ["एक सेकंड, रिपोर्ट देखता हूँ।", "ज़रा रुकिए, देख लेते हैं।", "एक पल, दस्तावेज़ों में ढूंढता हूँ।"]
+}
