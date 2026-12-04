@@ -14,5 +14,17 @@
     "एक सेकंड, रिपोर्ट देखता हूँ।",
     "ज़रा रुकिए, देख लेते हैं।",
     "एक पल, दस्तावेज़ों में ढूंढता हूँ।"
+  ],
+  "screen_en": [
+    "Hi, I'm Plutus. Tell me what kind of companies you're looking for, and I'll build the screen."
+  ],
+  "screen_hi": [
+    "नमस्ते, मैं प्लूटस हूँ। बताइए किस तरह की कंपनियाँ ढूंढनी हैं, मैं स्क्रीन बना दूँगा।"
+  ],
+  "stress_en": [
+    "Hi, I'm Plutus. Ask me anything about your portfolio's stress test, or try a what-if."
+  ],
+  "stress_hi": [
+    "नमस्ते, मैं प्लूटस हूँ। अपने पोर्टफोलियो के स्ट्रेस टेस्ट के बारे में कुछ भी पूछिए, या कोई 'क्या होगा अगर' आज़माइए।"
   ]
 }
