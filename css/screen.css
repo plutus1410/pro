@@ -442,3 +442,9 @@ body.on-home .site-nav.home-nav { gap: 34px; }
 .topbar .brand { font-size: 18px; letter-spacing: .34em; gap: 13px; }
 .topbar .brand-orb.pl-coin { width: 26px; height: 26px; }
 @media (max-width: 1180px) and (min-width: 641px) { .topbar .brand { font-size: 17px; } }
+/* v90: smaller top-bar links (12.5px → 11px) and icons (17px → 15px) */
+.site-nav a, body.on-home .home-nav a { font-size: 11px; letter-spacing: .15em; gap: 8px; }
+.site-nav svg { width: 15px; height: 15px; }
+.site-nav, body.on-home .site-nav.home-nav { gap: 30px; }
+@media (max-width: 1180px) { .site-nav svg { width: 17px; height: 17px; } .site-nav, body.on-home .site-nav.home-nav { gap: 4px; } }
+@media (max-width: 640px) { body.on-home .site-nav.home-nav { gap: 0; } }
