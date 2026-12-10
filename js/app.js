@@ -690,6 +690,9 @@
     $('#miniSearchWrap').classList.toggle('hidden', v !== 'dash' && v !== 'compare' && v !== 'screen' && v !== 'stress');
     $('#cmpBtn').classList.toggle('hidden', v !== 'dash');
     $('#topbar').classList.toggle('has-cmp', v === 'dash' || v === 'compare' || v === 'screen' || v === 'stress');
+    // v81: the same text links on every page; the current page's link is marked
+    const cur = { screen: 'screen', stress: 'stress', compare: 'compare' }[v]; // v83: no Search link anywhere (the home page and stock pages mark none)
+    document.querySelectorAll('.site-nav a[data-v]').forEach((a) => { const on = a.dataset.v === cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (!keepScroll) window.scrollTo(0, 0);
   }
 
