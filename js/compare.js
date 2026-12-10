@@ -93,9 +93,9 @@
     if (!isNum(v)) return '—';
     switch (row.f) {
       case 'money': return A.fmtMoney(v, row.cur === 'px' ? m.currency : m.finCurrency);
-      case 'pct': return A.fmtPct(v, 1, !!row.plus);
-      case 'pct2': return A.fmtPct(v, 2);
-      case 'pct0': return A.fmtPct(v, 0);
+      case 'pct': return bpct(v, 1, !!row.plus);
+      case 'pct2': return bpct(v, 2);
+      case 'pct0': return bpct(v, 0);
       case 'x': return A.fmtX(v, 1);
       case 'x2': return A.fmtX(v, 2);
       case 'pts': return String(Math.round(v));
@@ -117,6 +117,9 @@
     return { best: best.size === models.length ? new Set() : best, cmp: true };
   }
 
+  // v85: negative numbers in brackets and never red; a small green / red arrow shows the direction
+  const bpct = (v, d = 1, plus = false) => (isNum(v) && v < 0 ? `(${A.fmtPct(-v, d)})` : A.fmtPct(v, d, plus));
+  const arr = (v) => (isNum(v) && v !== 0 ? `<i class="cx-arr ${v > 0 ? 'up' : 'dn'}" aria-hidden="true">${v > 0 ? '▲' : '▼'}</i>` : '');
   /* ---------------------------------------------------------------- page shell (built once) */
   function build() {
     const view = $('#viewCompare'); if (!view || built) return;
@@ -237,7 +240,7 @@
 
   function cardsHTML(models, colorOf) {
     return `<section class="cx-cards" style="--n:${models.length}">${models.map((m) => {
-      const chg = isNum(m.changePct) ? `<span class="${m.changePct > 0 ? 'good' : m.changePct < 0 ? 'bad' : 'muted'}">${A.fmtPct(m.changePct, 2, true)}</span>` : '';
+      const chg = isNum(m.changePct) ? `<span class="cx-chg">${arr(m.changePct)}${bpct(m.changePct, 2, true)}</span>` : '';
       return `<article class="cx-card panel" style="--c:${colorOf(m)}">
         <div class="cx-ct">${P.logoHTML(P.domainOf(m.website), m.name, 'md', m.symbol)}<div class="cx-cid"><b>${P.esc(P.shortName(m.name))}</b><span>${P.esc(m.symbol)} · ${P.esc(m.exchange)}</span></div></div>
         <div class="cx-px"><span class="cx-pv">${A.fmtPrice(m.price, m.currency)}</span>${chg}</div>
@@ -245,7 +248,7 @@
           <div><dt>Market value</dt><dd>${A.fmtMoney(m.marketCap, m.currency)}</dd></div>
           <div><dt>P/E</dt><dd>${m.negEarnings ? 'loss' : A.fmtX(m.pe, 1)}</dd></div>
           <div><dt>Net margin</dt><dd>${A.fmtPct(m.netMargin)}</dd></div>
-          <div><dt>1-yr return</dt><dd class="${isNum(m.ret1y) ? (m.ret1y >= 0 ? 'good' : 'bad') : ''}">${A.fmtPct(m.ret1y, 1, true)}</dd></div>
+          <div><dt>1-yr return</dt><dd>${isNum(m.ret1y) ? arr(m.ret1y) : ''}${bpct(m.ret1y, 1, true)}</dd></div>
         </dl>
         <p class="cx-ind">${P.esc(m.industry || m.sector || '')}</p>
         <a class="cx-open" href="#/s/${encodeURIComponent(m.symbol)}">Open full analysis →</a>
