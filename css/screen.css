@@ -414,3 +414,26 @@ body.on-home .site-nav, body.on-home .home-nav { position: absolute; left: 50%; 
 .foot p.foot-line { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
 .foot p.foot-line a { color: inherit; }
 @media (max-width: 760px) { .fl-x { display: none; } .foot p.foot-line { font-size: 10.5px; } }
+
+/* ======================================================================================================
+   v86 — top-bar links: gold icon + bold uppercase label; a gold underline marks hover and the current page
+   ====================================================================================================== */
+.site-nav { gap: 34px; }
+.site-nav a, body.on-home .home-nav a { position: relative; gap: 9px; padding: 8px 0; border-radius: 0; background: none !important; font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--hi); }
+.site-nav svg { display: block; width: 17px; height: 17px; stroke-width: 2.1; color: var(--accent-2); }
+.site-nav a::after { content: ""; position: absolute; left: 0; right: .16em; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--accent-2), color-mix(in srgb, var(--accent-2) 45%, #fff)); transform: scaleX(0); transform-origin: left; transition: transform .22s ease; }
+.site-nav a:hover::after, .site-nav a.on::after, .site-nav a:focus-visible::after { transform: scaleX(1); }
+.site-nav a:hover, .site-nav a.on { color: var(--hi); }
+.site-nav a:focus-visible { outline: none; }
+@media (max-width: 1180px) {
+  .site-nav { gap: 4px; }
+  .site-nav a, body.on-home .home-nav a { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .site-nav a::after { left: 10px; right: 10px; bottom: 3px; }
+}
+@media (max-width: 640px) { .site-nav a, body.on-home .home-nav a { width: 38px; height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .site-nav a::after { transition: none; } }
+:root[data-theme="dark"] .site-nav svg { color: var(--accent); } /* v87: blue icons in dark mode */
+:root[data-theme="dark"] .site-nav a::after { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #fff)); } /* v88: blue underline in dark mode */
+body.on-home .site-nav.home-nav { gap: 34px; }
+@media (max-width: 1180px) { body.on-home .site-nav.home-nav { gap: 4px; } }
+@media (max-width: 640px) { body.on-home .site-nav.home-nav { gap: 0; } }
