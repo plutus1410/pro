@@ -3536,6 +3536,12 @@
     lastMob = isMobile();
     initThemeSwitch();
     attachSearch($('#mainSearch'), $('#mainSuggest'));
+    // v80: on the home page, "/" jumps to the search box (unless you're already typing somewhere)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || !document.body.classList.contains('on-home')) return;
+      const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault(); $('#mainSearch').focus();
+    });
     attachSearch($('#miniSearch'), $('#miniSuggest'));
     const mini = $('#miniSearch'), mq = window.matchMedia('(max-width: 640px)');
     const ph = () => { mini.placeholder = mq.matches ? 'Search…' : 'Search another company…'; };
