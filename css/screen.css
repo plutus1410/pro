@@ -409,3 +409,8 @@ body.on-home .view-search { padding-bottom: 72px; }
 /* v82: no Search link while a stock is open; on the home page the links sit in the middle of the bar */
 body.on-stock .site-nav a[data-v="search"] { display: none; }
 body.on-home .site-nav, body.on-home .home-nav { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+
+/* v84: the footer is a single line (it may wrap on narrow phones) */
+.foot p.foot-line { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+.foot p.foot-line a { color: inherit; }
+@media (max-width: 760px) { .fl-x { display: none; } .foot p.foot-line { font-size: 10.5px; } }
