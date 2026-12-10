@@ -9,23 +9,23 @@
     <!-- theme: light by default; a saved choice (the toggle in the top bar) wins. Runs before the CSS so the page never flashes the wrong theme. -->
     <script>(function(){var t='light';try{t=sessionStorage.getItem('plutus.theme.v2')==='dark'?'dark':'light';localStorage.removeItem('plutus.theme.v1');}catch(e){}document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#02070a':'#f6f3ec');})();</script>
     <!-- PWA: installable web app -->
-    <link rel="manifest" href="manifest.webmanifest?v=113" />
+    <link rel="manifest" href="manifest.webmanifest?v=116" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Plutus" />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=113" />
-    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=113" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=116" />
+    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=116" />
     <!-- catch the browser's install event as early as possible (it can fire before js/pwa.js has loaded) -->
     <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__plutusInstallEvt=e;try{window.dispatchEvent(new Event('plutus:installready'));}catch(x){}});</script>
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=113" />
-  <link rel="stylesheet" href="css/style.css?v=113" />
-  <link rel="stylesheet" href="css/news.css?v=113" />
-    <link rel="stylesheet" href="css/pwa.css?v=113" />
-    <link rel="stylesheet" href="css/voice.css?v=113" />
-    <link rel="stylesheet" href="css/compare.css?v=113" />
-    <link rel="stylesheet" href="css/screen.css?v=113" />
-    <link rel="stylesheet" href="css/stress.css?v=113" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=116" />
+  <link rel="stylesheet" href="css/style.css?v=116" />
+  <link rel="stylesheet" href="css/news.css?v=116" />
+    <link rel="stylesheet" href="css/pwa.css?v=116" />
+    <link rel="stylesheet" href="css/voice.css?v=116" />
+    <link rel="stylesheet" href="css/compare.css?v=116" />
+    <link rel="stylesheet" href="css/screen.css?v=116" />
+    <link rel="stylesheet" href="css/stress.css?v=116" />
 </head>
 <body>
   <!-- v77: the Spark Coin logo's gradient, defined once and used by every copy of the logo on the page -->
@@ -44,8 +44,8 @@
   <!-- ======================= TOP BAR (fixed) ======================= -->
   <header class="topbar" id="topbar">
     <a class="brand" href="#/" aria-label="Home"><svg class="brand-orb pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="url(#plCoinG)"/><path class="pl-spark" d="M50,24 C51.82,44.8 55.2,48.18 76,50 C55.2,51.82 51.82,55.2 50,76 C48.18,55.2 44.8,51.82 24,50 C44.8,48.18 48.18,44.8 50,24Z" transform="translate(50 50) scale(1.15) translate(-50 -50)"/></svg><span class="brand-text">PLUTUS</span></a>
-    <!-- v80: home page only — the tools as plain text links in the middle of the bar -->
-    <nav class="home-nav" aria-label="Main"><a href="#/" class="on" aria-current="page">Search</a><a href="#/screen">Screener</a><a href="#/stress">Stress test</a><a href="#/compare/">Compare</a></nav>
+    <!-- v81: one top bar for the whole site — the tools as plain text links (icons on phones) -->
+    <nav class="home-nav site-nav" aria-label="Main"><a href="#/screen" data-v="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Screener</span></a><a href="#/stress" data-v="stress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8l4 5 3-3 5 7"/></svg><span>Stress test</span></a><a href="#/compare/" data-v="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8h16"/><path d="M4 8l-2.5 6a2.5 2.5 0 0 0 5 0zM20 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg><span>Compare</span></a></nav>
     <div class="mini-search hidden" id="miniSearchWrap">
       <svg class="mini-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="miniSearch" type="text" placeholder="Search another company…" autocomplete="off" spellcheck="false" aria-label="Search another company" />
@@ -75,7 +75,6 @@
       <!-- v80: coin, headline and one line under it -->
       <div class="hh-coin"><svg class="hb-orb pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="url(#plCoinG)"/><path class="pl-spark" d="M50,24 C51.82,44.8 55.2,48.18 76,50 C55.2,51.82 51.82,55.2 50,76 C48.18,55.2 44.8,51.82 24,50 C44.8,48.18 48.18,44.8 50,24Z" transform="translate(50 50) scale(1.15) translate(-50 -50)"/></svg></div>
       <h1 class="hero-head">Search a company. <em>Get the full story.</em></h1>
-      <p class="hero-sub">Fundamentals, risks and con-call notes for NSE and BSE companies.</p>
       <!-- v44: one box, two jobs: look up a company, or screen the whole market -->
       <div class="search-wrap" id="searchWrap">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -121,23 +120,23 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=113"></script>
-  <script src="js/companies.js?v=113"></script>
-  <script src="js/analysis.js?v=113"></script>
-  <script src="js/screener.js?v=113"></script>
-  <script src="js/app.js?v=113"></script>
-  <script src="js/news.js?v=113"></script>
-    <script src="js/pwa.js?v=113"></script>
-    <script src="js/concall.js?v=113"></script>
-    <script src="js/talk.js?v=113"></script>
-    <script src="js/voice.js?v=113"></script>
-    <script src="js/compare.js?v=113"></script>
-    <script src="js/sectors.js?v=113"></script>
-    <script src="js/screen.js?v=113"></script>
-    <script src="js/stress-engine.js?v=113"></script>
-    <script src="js/stress-anim.js?v=113"></script>
-    <script src="js/stress.js?v=113"></script>
-    <script src="js/ticker.js?v=113"></script>
+  <script src="js/config.js?v=116"></script>
+  <script src="js/companies.js?v=116"></script>
+  <script src="js/analysis.js?v=116"></script>
+  <script src="js/screener.js?v=116"></script>
+  <script src="js/app.js?v=116"></script>
+  <script src="js/news.js?v=116"></script>
+    <script src="js/pwa.js?v=116"></script>
+    <script src="js/concall.js?v=116"></script>
+    <script src="js/talk.js?v=116"></script>
+    <script src="js/voice.js?v=116"></script>
+    <script src="js/compare.js?v=116"></script>
+    <script src="js/sectors.js?v=116"></script>
+    <script src="js/screen.js?v=116"></script>
+    <script src="js/stress-engine.js?v=116"></script>
+    <script src="js/stress-anim.js?v=116"></script>
+    <script src="js/stress.js?v=116"></script>
+    <script src="js/ticker.js?v=116"></script>
     <script>
       // v12: keep the splash on screen for at least one second, then fade it out
       (function () {
