@@ -9,23 +9,23 @@
     <!-- theme: light by default; a saved choice (the toggle in the top bar) wins. Runs before the CSS so the page never flashes the wrong theme. -->
     <script>(function(){var t='light';try{t=sessionStorage.getItem('plutus.theme.v2')==='dark'?'dark':'light';localStorage.removeItem('plutus.theme.v1');}catch(e){}document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#02070a':'#f6f3ec');})();</script>
     <!-- PWA: installable web app -->
-    <link rel="manifest" href="manifest.webmanifest?v=111" />
+    <link rel="manifest" href="manifest.webmanifest?v=113" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Plutus" />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=111" />
-    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=111" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=113" />
+    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=113" />
     <!-- catch the browser's install event as early as possible (it can fire before js/pwa.js has loaded) -->
     <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__plutusInstallEvt=e;try{window.dispatchEvent(new Event('plutus:installready'));}catch(x){}});</script>
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=111" />
-  <link rel="stylesheet" href="css/style.css?v=111" />
-  <link rel="stylesheet" href="css/news.css?v=111" />
-    <link rel="stylesheet" href="css/pwa.css?v=111" />
-    <link rel="stylesheet" href="css/voice.css?v=111" />
-    <link rel="stylesheet" href="css/compare.css?v=111" />
-    <link rel="stylesheet" href="css/screen.css?v=111" />
-    <link rel="stylesheet" href="css/stress.css?v=111" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=113" />
+  <link rel="stylesheet" href="css/style.css?v=113" />
+  <link rel="stylesheet" href="css/news.css?v=113" />
+    <link rel="stylesheet" href="css/pwa.css?v=113" />
+    <link rel="stylesheet" href="css/voice.css?v=113" />
+    <link rel="stylesheet" href="css/compare.css?v=113" />
+    <link rel="stylesheet" href="css/screen.css?v=113" />
+    <link rel="stylesheet" href="css/stress.css?v=113" />
 </head>
 <body>
   <!-- v77: the Spark Coin logo's gradient, defined once and used by every copy of the logo on the page -->
@@ -44,6 +44,8 @@
   <!-- ======================= TOP BAR (fixed) ======================= -->
   <header class="topbar" id="topbar">
     <a class="brand" href="#/" aria-label="Home"><svg class="brand-orb pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="url(#plCoinG)"/><path class="pl-spark" d="M50,24 C51.82,44.8 55.2,48.18 76,50 C55.2,51.82 51.82,55.2 50,76 C48.18,55.2 44.8,51.82 24,50 C44.8,48.18 48.18,44.8 50,24Z" transform="translate(50 50) scale(1.15) translate(-50 -50)"/></svg><span class="brand-text">PLUTUS</span></a>
+    <!-- v80: home page only — the tools as plain text links in the middle of the bar -->
+    <nav class="home-nav" aria-label="Main"><a href="#/" class="on" aria-current="page">Search</a><a href="#/screen">Screener</a><a href="#/stress">Stress test</a><a href="#/compare/">Compare</a></nav>
     <div class="mini-search hidden" id="miniSearchWrap">
       <svg class="mini-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="miniSearch" type="text" placeholder="Search another company…" autocomplete="off" spellcheck="false" aria-label="Search another company" />
@@ -54,8 +56,6 @@
       <span class="cmp-t"><span class="cmp-tl">Compare with industry</span><span class="cmp-ts">Industry median</span></span>
       <span class="cmp-trk" aria-hidden="true"><i></i></span>
     </button>
-    <!-- v60/v61: market ticker (home page only), in line with the dark-mode switch -->
-    <section class="mkt" id="mktTicker" aria-label="Markets today" hidden></section>
     <!-- v33: stock screener -->
     <a class="theme-btn scr-link" id="scrLink" href="#/screen" aria-label="Stock screener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="scr-t">Screener</span></a>
     <!-- v48: portfolio stress test -->
@@ -72,35 +72,17 @@
   <main id="viewSearch" class="view view-search">
     <div class="horizon" aria-hidden="true"></div>
     <section class="hero">
-      <!-- v12: the name, big and centred, with the tagline beneath it -->
-      <h1 class="hero-brand"><svg class="hb-orb pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="url(#plCoinG)"/><path class="pl-spark" d="M50,24 C51.82,44.8 55.2,48.18 76,50 C55.2,51.82 51.82,55.2 50,76 C48.18,55.2 44.8,51.82 24,50 C44.8,48.18 48.18,44.8 50,24Z" transform="translate(50 50) scale(1.15) translate(-50 -50)"/></svg><span class="hb-word">PLUTUS</span></h1>
-      <p class="eyebrow hero-tag">Your AI stock analysis companion</p>
+      <!-- v80: coin, headline and one line under it -->
+      <div class="hh-coin"><svg class="hb-orb pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="url(#plCoinG)"/><path class="pl-spark" d="M50,24 C51.82,44.8 55.2,48.18 76,50 C55.2,51.82 51.82,55.2 50,76 C48.18,55.2 44.8,51.82 24,50 C44.8,48.18 48.18,44.8 50,24Z" transform="translate(50 50) scale(1.15) translate(-50 -50)"/></svg></div>
+      <h1 class="hero-head">Search a company. <em>Get the full story.</em></h1>
+      <p class="hero-sub">Fundamentals, risks and con-call notes for NSE and BSE companies.</p>
       <!-- v44: one box, two jobs: look up a company, or screen the whole market -->
-      <div class="hero-mode" id="heroMode" role="tablist" aria-label="What do you want to do" data-m="search">
-        <button type="button" role="tab" data-m="search" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search a stock</button>
-        <button type="button" role="tab" data-m="screen" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Screen stocks</button>
-        <button type="button" role="tab" data-m="stress" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8l4 5 3-3 5 7"/></svg>Stress test</button>
-      </div>
       <div class="search-wrap" id="searchWrap">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="mainSearch" type="text" placeholder="Type a company name — e.g. TCS, HDFC Bank"
                autocomplete="off" spellcheck="false" aria-label="Search company" />
+        <kbd class="hs-kbd" aria-hidden="true" title="Press / to search">/</kbd>
         <ul class="suggest" id="mainSuggest" role="listbox"></ul>
-      </div>
-      <div class="search-wrap screen-wrap hidden" id="screenWrap">
-        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
-        <input id="homeScreen" type="text" placeholder="Market Capitalization > 5000 AND ROCE > 20"
-               autocomplete="off" spellcheck="false" aria-label="Screen stocks by condition" />
-        <button type="button" class="hs-go" id="homeScreenGo">Run screen <span aria-hidden="true">→</span></button>
-        <ul class="suggest sx-ac" id="homeScreenAc" role="listbox"></ul>
-      </div>
-      <!-- v50: stress test, started from the home page -->
-      <div class="search-wrap screen-wrap hidden" id="stressWrap">
-        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18"/><path d="M7 8l4 5 3-3 5 7"/></svg>
-        <input id="homeStress" type="text" placeholder="Add a stock you own — e.g. HDFC Bank"
-               autocomplete="off" spellcheck="false" aria-label="Add a stock you own to the stress test" />
-        <a class="hs-go" id="homeStressGo" href="#/stress">Open stress test <span aria-hidden="true">→</span></a>
-        <ul class="suggest" id="homeStressSug" role="listbox"></ul>
       </div>
       <div class="chips" id="quickChips">
         <span class="chips-label">Try</span>
@@ -111,16 +93,11 @@
         <button data-s="ITC.NS">ITC</button>
         <button data-s="BAJFINANCE.NS">Bajaj Finance</button>
       </div>
-      <!-- v44: ready-made screens, one tap each -->
-      <div class="chips scr-chips hidden" id="screenChips"><span class="chips-label">Screens</span></div>
-      <div class="chips scr-chips hidden" id="stressChips"><span class="chips-label">Or start with</span>
-        <button type="button" data-st="sample">A sample portfolio</button>
-        <label class="chip-file">Your broker's holdings file (CSV)<input type="file" id="homeStressCsv" accept=".csv,text/csv" hidden /></label>
-        <button type="button" data-st="mf">Mutual funds</button>
-      </div>
       <!-- v11: side-by-side comparison of 2–4 stocks (js/compare.js) -->
       <div class="home-cmp"><a class="cmp-go" href="#/compare/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 8h16"/><path d="M4 8l-2.5 6a2.5 2.5 0 0 0 5 0zM20 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg><span>Compare stocks side by side</span></a></div>
     </section>
+    <!-- v80: market ticker, a slim strip at the bottom of the home page -->
+    <section class="mkt mkt-strip" id="mktTicker" aria-label="Markets today" hidden></section>
   </main>
 
   <!-- ======================= VIEW 2: DASHBOARD (+ "Latest In News" sidebar, added by js/news.js) ======================= -->
@@ -144,23 +121,23 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=111"></script>
-  <script src="js/companies.js?v=111"></script>
-  <script src="js/analysis.js?v=111"></script>
-  <script src="js/screener.js?v=111"></script>
-  <script src="js/app.js?v=111"></script>
-  <script src="js/news.js?v=111"></script>
-    <script src="js/pwa.js?v=111"></script>
-    <script src="js/concall.js?v=111"></script>
-    <script src="js/talk.js?v=111"></script>
-    <script src="js/voice.js?v=111"></script>
-    <script src="js/compare.js?v=111"></script>
-    <script src="js/sectors.js?v=111"></script>
-    <script src="js/screen.js?v=111"></script>
-    <script src="js/stress-engine.js?v=111"></script>
-    <script src="js/stress-anim.js?v=111"></script>
-    <script src="js/stress.js?v=111"></script>
-    <script src="js/ticker.js?v=111"></script>
+  <script src="js/config.js?v=113"></script>
+  <script src="js/companies.js?v=113"></script>
+  <script src="js/analysis.js?v=113"></script>
+  <script src="js/screener.js?v=113"></script>
+  <script src="js/app.js?v=113"></script>
+  <script src="js/news.js?v=113"></script>
+    <script src="js/pwa.js?v=113"></script>
+    <script src="js/concall.js?v=113"></script>
+    <script src="js/talk.js?v=113"></script>
+    <script src="js/voice.js?v=113"></script>
+    <script src="js/compare.js?v=113"></script>
+    <script src="js/sectors.js?v=113"></script>
+    <script src="js/screen.js?v=113"></script>
+    <script src="js/stress-engine.js?v=113"></script>
+    <script src="js/stress-anim.js?v=113"></script>
+    <script src="js/stress.js?v=113"></script>
+    <script src="js/ticker.js?v=113"></script>
     <script>
       // v12: keep the splash on screen for at least one second, then fade it out
       (function () {
