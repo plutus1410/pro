@@ -131,3 +131,11 @@
 .cx-hl-l li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .cx-hl-l li:last-child, .cx-hl-l li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
 @media (max-width: 800px) { .cx-trs, .cx-hl-l { grid-template-columns: minmax(0, 1fr); } .cx-hl-l li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line); } }
+
+/* v85: the heading block is centred, like the Screener and Stress test pages */
+.cx-head { text-align: center; }
+.cx-head .cx-sub { margin-left: auto; margin-right: auto; }
+.cx-head .cx-picker, .cx-head .cx-quick { justify-content: center; }
+.cx-chg { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.cx-arr { font-style: normal; font-size: .72em; margin-right: 3px; }
+.cx-arr.up { color: var(--good); } .cx-arr.dn { color: var(--bad); }
