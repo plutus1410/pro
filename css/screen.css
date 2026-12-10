@@ -437,3 +437,8 @@ body.on-home .site-nav, body.on-home .home-nav { position: absolute; left: 50%; 
 body.on-home .site-nav.home-nav { gap: 34px; }
 @media (max-width: 1180px) { body.on-home .site-nav.home-nav { gap: 4px; } }
 @media (max-width: 640px) { body.on-home .site-nav.home-nav { gap: 0; } }
+
+/* v89: a bigger PLUTUS name in the top bar, so the logo clearly leads the smaller uppercase links */
+.topbar .brand { font-size: 18px; letter-spacing: .34em; gap: 13px; }
+.topbar .brand-orb.pl-coin { width: 26px; height: 26px; }
+@media (max-width: 1180px) and (min-width: 641px) { .topbar .brand { font-size: 17px; } }
