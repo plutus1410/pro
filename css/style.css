@@ -883,7 +883,6 @@ body.splashing { overflow: hidden; }
 .hero-tag { margin: 0 0 48px !important; }
 :root:not([data-theme="dark"]) .hero-brand { font-weight: 300 !important; }
 :root:not([data-theme="dark"]) .hb-orb { box-shadow: none; }
-body.on-home .topbar .brand { visibility: hidden; }
 @media (max-width: 640px) { .hero-brand { letter-spacing: .14em; padding-left: .14em; } .hero-tag { margin-bottom: 32px !important; } .sp-word { font-size: 22px; } }
 
 /* ======================================================================================================
