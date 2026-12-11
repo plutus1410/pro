@@ -452,3 +452,10 @@ body.on-home .site-nav.home-nav { gap: 34px; }
 /* v94: smaller headline ("Search a company. Get the full story.") — 54px → 40px on desktop, a little smaller on phones */
 .hero h1.hero-head, :root:not([data-theme="dark"]) .hero h1.hero-head { font-size: min(40px, calc((100vw - 2 * var(--pad-x)) / 21)); }
 @media (max-width: 640px) { .hero h1.hero-head { font-size: calc((100vw - 2 * var(--pad-x)) / 22); } }
+
+/* v98: navbar logo in the same proportions as Groww's — the icon is ~1.65× the capital height, the gap is a quarter of
+   the icon, the name is in title case with normal letter-spacing (about 2.5× the icon's width). Sizes are in em so the
+   ratio holds at every font size. The disc fills 92% of the svg, hence 1.3em for a 1.2em disc. */
+.topbar .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; gap: .25em; }
+.topbar .brand-orb.pl-coin { width: 1.3em; height: 1.3em; }
+@media (max-width: 1180px) and (min-width: 641px) { .topbar .brand { font-size: 19px; } }
