@@ -1,0 +1,92 @@
+{
+ "symbol": "ITC.NS",
+ "bundle": "afcfe240cd8bfc7ef294",
+ "made": "2026-12-11T18:36:05.725Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "ITC Infotech Revenue",
+   "value": "1387",
+   "unit": "Rs. cr.",
+   "period": "Q2'27",
+   "segment": "ITC Infotech",
+   "change": "H1 YoY +17.4%",
+   "quote": "Revenue Rs. 1,387 cr.",
+   "source": 4,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 44
+  },
+  {
+   "name": "ITC Infotech Utilisation",
+   "value": "86.9",
+   "unit": "%",
+   "period": "Q2'27",
+   "segment": "ITC Infotech",
+   "change": "",
+   "quote": "86.9%",
+   "source": 4,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 44
+  },
+  {
+   "name": "ITC Infotech Voluntary Attrition",
+   "value": "13.3",
+   "unit": "%",
+   "period": "Q2'27",
+   "segment": "ITC Infotech",
+   "change": "",
+   "quote": "13.3%",
+   "source": 4,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 44
+  },
+  {
+   "name": "ITC Infotech Headcount",
+   "value": "13202",
+   "unit": "",
+   "period": "Q2'27",
+   "segment": "ITC Infotech",
+   "change": "",
+   "quote": "13,202",
+   "source": 4,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 44
+  },
+  {
+   "name": "Fresh Food GMV ARR",
+   "value": "320",
+   "unit": "cr.",
+   "period": "Q2 FY27",
+   "segment": "Fresh Food Business",
+   "change": "GMV up 53% YoY",
+   "quote": "GMV ARR^ ~320 cr.",
+   "source": 10,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 33
+  },
+  {
+   "name": "Fresh Food Cloud Kitchen Network",
+   "value": "80",
+   "unit": "kitchens",
+   "period": "Q2 FY27",
+   "segment": "Fresh Food Business",
+   "change": "7 new kitchens opened during Q2",
+   "quote": "Network extended to 80+ kitchens",
+   "source": 10,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 33
+  },
+  {
+   "name": "Digital-first & Organic portfolio ARR",
+   "value": "1800",
+   "unit": "cr.",
+   "period": "Q2 FY27",
+   "segment": "FMCG Others",
+   "change": "up 70+% YoY",
+   "quote": "ARR^ over 1800 cr.",
+   "source": 11,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 15
+  }
+ ]
+}
