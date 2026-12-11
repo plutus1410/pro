@@ -9,23 +9,23 @@
     <!-- theme: light by default; a saved choice (the toggle in the top bar) wins. Runs before the CSS so the page never flashes the wrong theme. -->
     <script>(function(){var t='light';try{t=sessionStorage.getItem('plutus.theme.v2')==='dark'?'dark':'light';localStorage.removeItem('plutus.theme.v1');}catch(e){}document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#02070a':'#f6f3ec');})();</script>
     <!-- PWA: installable web app -->
-    <link rel="manifest" href="manifest.webmanifest?v=123" />
+    <link rel="manifest" href="manifest.webmanifest?v=126" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Plutus" />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=123" />
-    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=123" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=126" />
+    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=126" />
     <!-- catch the browser's install event as early as possible (it can fire before js/pwa.js has loaded) -->
     <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__plutusInstallEvt=e;try{window.dispatchEvent(new Event('plutus:installready'));}catch(x){}});</script>
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=123" />
-  <link rel="stylesheet" href="css/style.css?v=123" />
-  <link rel="stylesheet" href="css/news.css?v=123" />
-    <link rel="stylesheet" href="css/pwa.css?v=123" />
-    <link rel="stylesheet" href="css/voice.css?v=123" />
-    <link rel="stylesheet" href="css/compare.css?v=123" />
-    <link rel="stylesheet" href="css/screen.css?v=123" />
-    <link rel="stylesheet" href="css/stress.css?v=123" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=126" />
+  <link rel="stylesheet" href="css/style.css?v=126" />
+  <link rel="stylesheet" href="css/news.css?v=126" />
+    <link rel="stylesheet" href="css/pwa.css?v=126" />
+    <link rel="stylesheet" href="css/voice.css?v=126" />
+    <link rel="stylesheet" href="css/compare.css?v=126" />
+    <link rel="stylesheet" href="css/screen.css?v=126" />
+    <link rel="stylesheet" href="css/stress.css?v=126" />
 </head>
 <body>
   <!-- v77: the Spark Coin logo's gradient, defined once and used by every copy of the logo on the page -->
@@ -121,23 +121,23 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=123"></script>
-  <script src="js/companies.js?v=123"></script>
-  <script src="js/analysis.js?v=123"></script>
-  <script src="js/screener.js?v=123"></script>
-  <script src="js/app.js?v=123"></script>
-  <script src="js/news.js?v=123"></script>
-    <script src="js/pwa.js?v=123"></script>
-    <script src="js/concall.js?v=123"></script>
-    <script src="js/talk.js?v=123"></script>
-    <script src="js/voice.js?v=123"></script>
-    <script src="js/compare.js?v=123"></script>
-    <script src="js/sectors.js?v=123"></script>
-    <script src="js/screen.js?v=123"></script>
-    <script src="js/stress-engine.js?v=123"></script>
-    <script src="js/stress-anim.js?v=123"></script>
-    <script src="js/stress.js?v=123"></script>
-    <script src="js/ticker.js?v=123"></script>
+  <script src="js/config.js?v=126"></script>
+  <script src="js/companies.js?v=126"></script>
+  <script src="js/analysis.js?v=126"></script>
+  <script src="js/screener.js?v=126"></script>
+  <script src="js/app.js?v=126"></script>
+  <script src="js/news.js?v=126"></script>
+    <script src="js/pwa.js?v=126"></script>
+    <script src="js/concall.js?v=126"></script>
+    <script src="js/talk.js?v=126"></script>
+    <script src="js/voice.js?v=126"></script>
+    <script src="js/compare.js?v=126"></script>
+    <script src="js/sectors.js?v=126"></script>
+    <script src="js/screen.js?v=126"></script>
+    <script src="js/stress-engine.js?v=126"></script>
+    <script src="js/stress-anim.js?v=126"></script>
+    <script src="js/stress.js?v=126"></script>
+    <script src="js/ticker.js?v=126"></script>
     <script>
       // v12: keep the splash on screen for at least one second, then fade it out
       (function () {
