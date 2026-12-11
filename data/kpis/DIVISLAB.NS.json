@@ -1,0 +1,80 @@
+{
+ "symbol": "DIVISLAB.NS",
+ "bundle": "1de8a09d284c6e704807",
+ "made": "2026-12-11T19:02:49.796Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Plant capacity utilization",
+   "value": "85",
+   "unit": "%",
+   "period": "Q1 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "Around 85%, I would say, across all the 3 units.",
+   "source": 5,
+   "doc": "Aug 2026 earnings call · Q1 FY2027",
+   "page": 10
+  },
+  {
+   "name": "Exports contribution to standalone sales",
+   "value": "90",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "exports continue to constitute approximately 90% of standalone sales revenue",
+   "source": 1,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 6
+  },
+  {
+   "name": "Capital work in progress",
+   "value": "1638",
+   "unit": "₹ crores",
+   "period": "as of September 30, 2026",
+   "segment": "",
+   "change": "",
+   "quote": "The capital work in progress stood at ₹1,638 crores as of September 30, 2026",
+   "source": 10,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 6
+  },
+  {
+   "name": "Nutraceutical business revenue",
+   "value": "571",
+   "unit": "₹ crores",
+   "period": "first half of FY 2026-27",
+   "segment": "Nutraceutical",
+   "change": "",
+   "quote": "Our global nutraceutical business recorded revenue of ₹571 crores for the first half",
+   "source": 10,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 6
+  },
+  {
+   "name": "Net material consumption",
+   "value": "32",
+   "unit": "% of sales revenue",
+   "period": "first half of FY 2026-27",
+   "segment": "",
+   "change": "",
+   "quote": "Net material consumption for the first half stood at approximately 32% of the sales revenue",
+   "source": 10,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 6
+  },
+  {
+   "name": "Permanent employees",
+   "value": "11514",
+   "unit": "employees",
+   "period": "FY2026",
+   "segment": "",
+   "change": "",
+   "quote": "1. Permanent (D) 11,514 9,795 85.07 1,719 14.93",
+   "source": 12,
+   "doc": "Annual report · FY2026",
+   "page": 29
+  }
+ ]
+}
