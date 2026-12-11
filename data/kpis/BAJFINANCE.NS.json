@@ -1,0 +1,104 @@
+{
+ "symbol": "BAJFINANCE.NS",
+ "bundle": "412bab22bf63fa404aa4",
+ "made": "2026-12-11T19:19:41.026Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Captive 2W & 3W Finance AUM",
+   "value": "2387",
+   "unit": "₹ in Crore",
+   "period": "30 Sep 26",
+   "segment": "Captive 2W & 3W Finance",
+   "change": "",
+   "quote": "Captive 2W & 3W Finance 2,387 503 269",
+   "source": 2,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 55
+  },
+  {
+   "name": "Open Market 2W & 3W Finance AUM",
+   "value": "8991",
+   "unit": "₹ in Crore",
+   "period": "30 Sep 26",
+   "segment": "Open Market 2W & 3W Finance",
+   "change": "",
+   "quote": "Open Market 2W & 3W Finance 8,991 173 96",
+   "source": 2,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 55
+  },
+  {
+   "name": "Urban Consumer Finance AUM",
+   "value": "48098",
+   "unit": "₹ in Crore",
+   "period": "30 Sep 26",
+   "segment": "Urban Consumer Finance",
+   "change": "",
+   "quote": "Urban Consumer Finance 48,098 309 40",
+   "source": 2,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 55
+  },
+  {
+   "name": "Urban Personal Loans AUM",
+   "value": "115237",
+   "unit": "₹ in Crore",
+   "period": "30 Sep 26",
+   "segment": "Urban Personal Loans",
+   "change": "",
+   "quote": "Urban Personal Loans 1,15,237 1,692 477",
+   "source": 2,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 55
+  },
+  {
+   "name": "Rural Consumer Finance AUM",
+   "value": "14392",
+   "unit": "₹ in Crore",
+   "period": "30 Sep 26",
+   "segment": "Rural Consumer Finance",
+   "change": "",
+   "quote": "Rural Consumer Finance 14,392 78 11",
+   "source": 2,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 55
+  },
+  {
+   "name": "Rural Personal Loans AUM",
+   "value": "29244",
+   "unit": "₹ in Crore",
+   "period": "30 Sep 26",
+   "segment": "Rural Personal Loans",
+   "change": "",
+   "quote": "Rural Personal Loans 29,244 349 50",
+   "source": 2,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 55
+  },
+  {
+   "name": "Total Customer Franchise",
+   "value": "128.85",
+   "unit": "MM",
+   "period": "Q2 FY27",
+   "segment": "",
+   "change": "",
+   "quote": "Total Franchise 128.85 MM",
+   "source": 5,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 45
+  },
+  {
+   "name": "Customer Franchise Addition",
+   "value": "4.42",
+   "unit": "MM",
+   "period": "Q2 FY27",
+   "segment": "",
+   "change": "",
+   "quote": "Q2 FY27 4.42 MM",
+   "source": 5,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 45
+  }
+ ]
+}
