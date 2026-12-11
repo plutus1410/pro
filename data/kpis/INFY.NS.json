@@ -1,0 +1,104 @@
+{
+ "symbol": "INFY.NS",
+ "bundle": "073f4f111cb5c63ae5d1",
+ "made": "2026-12-11T20:27:50.130Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Onsite mix",
+   "value": "22.6",
+   "unit": "%",
+   "period": "H1",
+   "segment": "",
+   "change": "down by 0.7%",
+   "quote": "Onsite mix reduced further to 22.6%, reflecting our sustained efforts to help clients achieve cost reductions. For H1, onsite mix was down by 0.7%.",
+   "source": 1,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 28
+  },
+  {
+   "name": "Utilization including trainees",
+   "value": "85.4",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "improved by 0.5%, sequentially",
+   "quote": "Utilization, including trainees improved by 0.5%, sequentially to 85.4%, demonstrating continued operational focus.",
+   "source": 1,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 28
+  },
+  {
+   "name": "Attrition",
+   "value": "12.7",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "versus 13% sequentially",
+   "quote": "Attrition reduced to 12.7% versus 13% sequentially.",
+   "source": 1,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 28
+  },
+  {
+   "name": "DSO",
+   "value": "64",
+   "unit": "days",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "down by seven days compared to DSO last year",
+   "quote": "DSO for the quarter was 64, down by seven days compared to DSO last year.",
+   "source": 1,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 28
+  },
+  {
+   "name": "Large deal TCV",
+   "value": "5.2",
+   "unit": "$ bn",
+   "period": "Q2",
+   "segment": "",
+   "change": "",
+   "quote": "We won 19 large deals in Q2 with a TCV of $5.2 bn, which is second highest quarterly TCV in the last five years.",
+   "source": 3,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 27
+  },
+  {
+   "name": "Free cash flow",
+   "value": "928",
+   "unit": "$ mn",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "Free cash flow generation was strong at $928 mn at 113% of net profit.",
+   "source": 1,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 28
+  },
+  {
+   "name": "Headcount",
+   "value": "328000",
+   "unit": "employees",
+   "period": "FY2026",
+   "segment": "",
+   "change": "",
+   "quote": "Headcount at the end of the year was over 328,000.",
+   "source": 4,
+   "doc": "Apr 2026 earnings call · Q4 FY2026",
+   "page": 28
+  },
+  {
+   "name": "AI revenue share",
+   "value": "10.5",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "Revenue growth was below our expectations, while AI first revenue now accounts for 10.5% of our revenues.",
+   "source": 7,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 26
+  }
+ ]
+}
