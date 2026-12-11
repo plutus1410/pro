@@ -3561,7 +3561,7 @@
     });
     attachSearch($('#miniSearch'), $('#miniSuggest'));
     const mini = $('#miniSearch'), mq = window.matchMedia('(max-width: 640px)');
-    const ph = () => { mini.placeholder = mq.matches ? 'Search…' : 'Search another company…'; };
+    const ph = () => { mini.placeholder = mq.matches ? 'Search…' : 'Search a company…'; };
     ph(); if (mq.addEventListener) mq.addEventListener('change', ph);
     initCompareSwitch();
     $('#quickChips').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (b) location.hash = '#/s/' + encodeURIComponent(b.dataset.s); });
