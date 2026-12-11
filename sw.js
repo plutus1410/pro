@@ -7,7 +7,7 @@
      is NOT touched — live data is never served stale.
    Bump CACHE_VERSION whenever you want to force a fresh cache.
    ============================================================ */
-const CACHE_VERSION = 'plutus-v127';
+const CACHE_VERSION = 'plutus-v128';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'css/news.css', 'css/pwa.css', 'css/voice.css', 'css/compare.css', 'css/screen.css', 'css/stress.css',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   // processed annual reports + conference-call transcripts (voice bot): always fetched live, never stored by the service worker (they are large and change)
-  if (url.origin === self.location.origin && url.pathname.indexOf('/data/reports/') !== -1) return;
+  if (url.origin === self.location.origin && (url.pathname.indexOf('/data/reports/') !== -1 || url.pathname.indexOf('/data/kpis/') !== -1)) return;   // v95: saved business metrics too
   // CDN libraries: cache first
   if (CDN_HOSTS.includes(url.hostname)) {
     event.respondWith(
