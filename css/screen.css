@@ -549,3 +549,14 @@ body:not(.on-home) .site-nav svg { display: none !important; }
   body:not(.on-home) .site-nav span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .site-nav a { transition: none; } }
+
+/* v104: (1) home links now turn black on hover too (the home rule was more specific than v103's hover rule);
+   (2) navbar links a little bigger; (3) the stock page's section tabs look different from the navbar: the navbar keeps
+   bold spaced capitals, the section tabs use normal Title Case text with no letter-spacing. */
+body.on-home .home-nav a:hover, body.on-home .home-nav a:focus-visible, body.on-home .site-nav.home-nav a:hover { color: var(--hi); }
+.site-nav a, body.on-home .home-nav a { font-size: 12.5px; letter-spacing: .14em; }
+.site-nav svg { width: 16px; height: 16px; }
+.sn-tab { font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.sn-tab.on { font-weight: 650; }
+@media (max-width: 1180px) { .sn-tab { font-size: 13px; letter-spacing: 0; } }
+@media (max-width: 640px) { .sn-tab { font-size: 13px; letter-spacing: 0; } }
