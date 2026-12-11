@@ -7,12 +7,12 @@
      is NOT touched — live data is never served stale.
    Bump CACHE_VERSION whenever you want to force a fresh cache.
    ============================================================ */
-const CACHE_VERSION = 'plutus-v135';
+const CACHE_VERSION = 'plutus-v136';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'css/news.css', 'css/pwa.css', 'css/voice.css', 'css/compare.css', 'css/screen.css', 'css/stress.css',
   'js/config.js', 'js/companies.js', 'js/analysis.js', 'js/screener.js', 'js/app.js', 'js/news.js', 'js/pwa.js', 'js/concall.js', 'js/talk.js', 'js/voice.js', 'js/compare.js', 'js/sectors.js', 'js/screen.js', 'js/stress-engine.js', 'js/stress-anim.js', 'js/stress.js', 'js/ticker.js', 'js/menu.js',
-  'manifest.webmanifest', 'icons/icon-192.png?v=135', 'icons/icon-512.png?v=135', 'icons/apple-touch-icon.png?v=135', 'icons/favicon.svg?v=135'
+  'manifest.webmanifest', 'icons/icon-192.png?v=136', 'icons/icon-512.png?v=136', 'icons/apple-touch-icon.png?v=136', 'icons/favicon.svg?v=136'
 ];
 const CDN_HOSTS = ['cdn.jsdelivr.net'];
 
