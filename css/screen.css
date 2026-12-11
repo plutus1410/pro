@@ -448,3 +448,7 @@ body.on-home .site-nav.home-nav { gap: 34px; }
 .site-nav, body.on-home .site-nav.home-nav { gap: 30px; }
 @media (max-width: 1180px) { .site-nav svg { width: 17px; height: 17px; } .site-nav, body.on-home .site-nav.home-nav { gap: 4px; } }
 @media (max-width: 640px) { body.on-home .site-nav.home-nav { gap: 0; } }
+
+/* v94: smaller headline ("Search a company. Get the full story.") — 54px → 40px on desktop, a little smaller on phones */
+.hero h1.hero-head, :root:not([data-theme="dark"]) .hero h1.hero-head { font-size: min(40px, calc((100vw - 2 * var(--pad-x)) / 21)); }
+@media (max-width: 640px) { .hero h1.hero-head { font-size: calc((100vw - 2 * var(--pad-x)) / 22); } }
