@@ -13,6 +13,406 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v104 — navbar hover on home, bigger links, distinct section tabs
+- Home page: Screener, Stress test and Compare now turn black on hover (a more specific home rule was blocking it).
+- Navbar links are a little bigger (11px → 12.5px).
+- Stock page (and Stress test tabs, which share the style): the section tabs below the navbar ("About the Company", "Business Model" … "Strengths & Weaknesses") are now normal Title Case text, 13.5px, no letter-spacing, bold when active. The navbar keeps its bold spaced capitals, so the two rows look different.
+- Assets `?v=137`, cache `plutus-v137`.
+
+### What changed in v103 — quieter navbar links
+- Screener, Stress test and Compare are grey and turn black on hover (white in dark mode). The page you are on stays black so you can still tell where you are.
+- The underline effect is gone on every page.
+- Icons only on the home page; every other page shows the names, also on tablets (which used to show icons only).
+- Assets `?v=136`, cache `plutus-v136`.
+
+### What changed in v102 — search and Median switch in the side menu on phones
+- On phones the top bar is just the logo and the menu button. The "Search another company" box and the "Compare with industry median" switch moved to the top of the side menu (on the pages where they appear). Picking a company closes the menu.
+- The elements are moved, not copied, so they work exactly as before; on wider screens they go back to the top bar.
+- Replaces v101's round search button.
+- Assets `?v=135`, cache `plutus-v135`.
+
+### What changed in v101 — "Plutus" beside the logo on phones
+- Phones now show the name next to the Dome icon on every page, like desktop (22px, same proportions).
+- On a stock page there is no room for a full search box as well, so on phones it becomes a round search button; tapping it opens the search across the whole bar.
+- Assets `?v=134`, cache `plutus-v134`.
+
+### What changed in v100 — phones: side menu and a new home layout
+- **Navbar on phones:** the Plutus logo on the left, a menu button on the right. Screener, Stress test, Compare and the light / dark switch moved into a side menu that slides in from the right. It is closed by default and closes on a tap outside, the × button, Esc or picking a link. Same on every page. Tablets and desktop are unchanged.
+- **Home on phones:** "Search a company." / "Get the full story." on two lines, the longer line sized to 90% of the screen width (measured in the phone's own font). Then the search box, the chips, and the market strip (no longer pinned to the bottom).
+- New file `js/menu.js`. Assets `?v=133`, cache `plutus-v133`.
+
+### What changed in v99 — bigger navbar logo
+- The navbar logo is about 30% bigger (name 26px, icon about 31px), keeping the Groww proportions from v98. Tablet and phone: 24px.
+- Assets `?v=132`, cache `plutus-v132`.
+
+### What changed in v98 — navbar logo in Groww's proportions
+- The Dome icon is now about 1.65× the height of the capital letters, with a gap of a quarter of the icon, like the Groww logo.
+- The name is "Plutus" in title case with normal letter spacing (was "P L U T U S" spaced out), so it runs about 2.5× the icon's width.
+- Assets `?v=131`, cache `plutus-v131`.
+
+### What changed in v97 — no logo above the home headline
+- Removed the Dome logo that sat above "Search a company. Get the full story." on the home page.
+- Assets `?v=130`, cache `plutus-v130`.
+
+### What changed in v96 — new logo: the Dome ("Layers")
+- Three domes, one inside the other, pushed to the right. They are the three layers PLUTUS peels back on a company: the big outer dome is what everyone sees (the share price), the middle one is the numbers underneath, and the small bright core is the full story (con calls, risks, what drives the business). Pushed right: moving forward.
+- Colours follow the theme: **light mode** navy ink with gold (`#15213B`, `#B07A14`, `#E9C77A`, `#FBF9F4`); **dark mode** royal blue (`#2447C4`, `#0F1F66`, `#9DB8FF`, `#FFFFFF`). Set in `css/style.css` as `--dome-*`.
+- Replaced in the top bar, the home page, the install pop-up, the favicon (the SVG favicon also switches with the device's dark mode), the app icons and the apple-touch icon.
+- Assets `?v=129`, cache `plutus-v129`.
+
+### What changed in v95 — business metrics stay the same on every visit
+- **Why they changed:** the metrics are picked by an AI model, and the copy the Worker kept was stored per Cloudflare data centre. A visit that reached a different data centre (or a new device, or after 14 days) asked the AI again and got a slightly different set.
+- **Now:** the first set made for a company is saved for good in the repo as `data/kpis/<SYMBOL>.json`. Every later visit, on any device, shows that same set. It is only made again when the company's documents change (new annual report, presentation or con call).
+- If two visitors make a set at the same moment, both end up with the one saved first.
+- To redo a company's metrics, delete its file in `data/kpis/`.
+- **Setup:** the Worker's existing `GITHUB_TOKEN` secret needs **Contents: Read and write** on the repo (it already has Actions access for reports). Without it the metrics still work but are only kept per data centre, as before.
+- Assets `?v=128`, cache `plutus-v128`. **Redeploy the Worker.**
+
+### What changed in v94 — smaller home headline
+- "Search a company. Get the full story." is smaller: **40px** on desktop (was 54px), about 17px on phones (was about 19px). It still stays on one line.
+- No Worker change in this step. Assets `?v=127`, cache `plutus-v127`.
+
+### What changed in v93 — welcome: "Hi, how can I help?"
+- Talk to Plutus now opens with **"Hi, how can I help?"** on every page (stock pages, the Screener and the Stress test). Hindi: "नमस्ते, मैं कैसे मदद करूँ?". It still stops the moment you start talking (v92).
+- The new recording is stored as `live-clip/v3` and requested with `&v=3`, so older welcomes won't play from any cache.
+- **Deploy the Worker** (`worker/worker.js`). Assets `?v=126`, cache `plutus-v126`.
+
+### What changed in v92 — a very short welcome that stops when you talk (Worker change)
+- **Shorter welcome** when Talk to Plutus starts:
+  - a stock: "Hi, I'm Plutus. Ask away.";
+  - the Screener: "Hi, I'm Plutus. What should I screen for?";
+  - the Stress test: "Hi, I'm Plutus. Ask about your stress test.";
+  - Hindi versions are just as short.
+- **Talking over the welcome stops it straight away.** The welcome is a recording played by the browser, so the AI couldn't hear it to stop. The page now listens from the first moment: a clear voice for about 0.2 s ends the welcome. Background noise and the welcome's own sound (after echo cancellation) don't count, and the welcome plays to the end if nobody speaks.
+- **Nothing said during the welcome is lost.** The microphone opens as soon as you allow it. Anything you say before the connection is ready (up to 8 seconds) is kept and sent first.
+- The Worker stores the new welcome recordings under a new name (`live-clip/v2`), and the page asks for them with `&v=2`, so the old, longer ones won't play from any cache.
+- **Deploy the Worker** (`worker/worker.js`) for the shorter welcomes. Assets `?v=125`, cache `plutus-v125`.
+
+### What changed in v91 — no per-visitor caps on Ask Plutus (Worker change)
+- **Removed** (now 0, meaning no cap):
+  - live voice ("Talk to Plutus"): the **3 an hour** and **10 a day** per visitor;
+  - typed chat on the Screener and Stress test: the **120 messages a day** per visitor;
+  - preparing a new company's documents: the **6 an hour** per visitor.
+- **Kept, to protect the free AI quotas for everyone:**
+  - at most **3 live voice conversations at once** across the site (a 4th person sees "busy");
+  - each live conversation lasts up to **8 minutes**;
+  - typed questions on stock pages: **8 a minute** per visitor (anti-spam);
+  - preparing documents: **40 companies an hour** across the site, and 20 minutes before the same company is prepared again;
+  - the natural-voice read-aloud allowance: **150,000 characters a day** across the site.
+- **To bring a cap back without editing code,** add a variable in Cloudflare (Worker → Settings → Variables): `LIVE_HOURLY`, `LIVE_DAILY`, `PAGE_CHAT_DAILY` or `PREPARE_PER_HOUR_PER_IP`, set to a number.
+- **Deploy the Worker** (`worker/worker.js`) for this to take effect. Assets `?v=124`, cache `plutus-v124`.
+
+### What changed in v90 — smaller top-bar links
+- The top-bar links (**SCREENER · STRESS TEST · COMPARE**) are smaller: the text went from 12.5px to **11px** and the icons from 17px to **15px**. The bigger PLUTUS name (18px) stays. Tablets and phones keep their icon-only links at the same size.
+- No Worker change. Assets `?v=123`, cache `plutus-v123`.
+
+### What changed in v89 — bigger PLUTUS in the top bar
+- The **PLUTUS** name in the top bar went from 15px to **18px** (17px on tablets), and its coin from 22px to 26px. The logo now clearly leads the smaller uppercase links (SCREENER · STRESS TEST · COMPARE), which keep their size. Phones still show the coin only.
+- No Worker change. Assets `?v=122`, cache `plutus-v122`.
+
+### What changed in v88 — blue underline in dark mode
+- In **dark mode** the underline under the hovered or current top-bar link is now **blue**, matching the blue icons. Light mode keeps gold icons with a gold underline.
+- No Worker change. Assets `?v=121`, cache `plutus-v121`.
+
+### What changed in v87 — blue nav icons in dark mode
+- In **dark mode** the top-bar icons (Screener, Stress test, Compare) are **blue**, the site's dark-mode accent. Light mode keeps the gold icons. The underline on hover and the current page stays gold in both modes.
+- No Worker change. Assets `?v=120`, cache `plutus-v120`.
+
+### What changed in v86 — top-bar links: gold icons, bold uppercase
+- On every page the top-bar links (**SCREENER · STRESS TEST · COMPARE**) now have a **gold icon** and a **bold, letter-spaced uppercase** label.
+- Hovering a link, or being on its page, draws a **gold underline** under it, in place of the grey box.
+- Dark mode uses a warm gold for the icons and underline, matching light mode.
+- Home page: the links stay centred. Other pages: on the left, next to the logo. Tablets and phones: gold icons only, with the underline under the current page.
+- No Worker change. Assets `?v=119`, cache `plutus-v119`.
+
+### What changed in v85 — Compare page centred
+- The Compare page's heading block is **centred**, like the Screener and Stress test pages: "Side by side", "Compare stocks", the line under it, the company chips with the "Add another company…" box, and the "Try" chips.
+- **Fix:** on the Compare page, negative numbers showed as red "-0.61%". They're now in brackets with no red, e.g. "(0.61%)", with a small coloured ▲/▼ arrow for the direction. This covers the price change and the 1-year return on the cards, and the percentage lines in the table.
+- No Worker change. Assets `?v=118`, cache `plutus-v118`.
+
+### What changed in v84 — one-line footer
+- The footer is now **one line**: "NSE & BSE stocks · Data: screener.in, Yahoo Finance · Logos: Logo.dev · **Not investment advice** · Educational use only · Data may be delayed". The screener.in and Logo.dev credits stay as links.
+- **Phones** get a shorter line so it still fits on one line: "Data: screener.in, Yahoo · Logos: Logo.dev · **Not investment advice**".
+- No Worker change. Assets `?v=117`, cache `plutus-v117`.
+
+### What changed in v83 — no Search link
+- The **Search** link is removed from the top bar on **every** page. The bar shows **Screener · Stress test · Compare**: centred on the home page, on the left everywhere else. The logo takes you home, and inner pages keep their "Search another company…" box.
+- No Worker change. Assets `?v=116`, cache `plutus-v116`.
+
+### What changed in v82 — top bar tweaks
+- **Stock pages:** the **Search** link is gone from the bar (the "Search another company…" box is right there). The bar shows Screener · Stress test · Compare.
+- **Home page:** the links sit in the **middle** of the bar on desktop, tablet and phone. On every other page they sit on the left, next to the logo.
+- No Worker change. Assets `?v=115`, cache `plutus-v115`.
+
+### What changed in v81 — one top bar everywhere, one-line headline
+- **The same top bar on every page** (home, stock pages, Screener, Stress test, Compare):
+  - the PLUTUS logo, then plain text links (**Search · Screener · Stress test · Compare**), with the current page highlighted;
+  - on inner pages, the "Search another company…" box and, on stock pages, the industry switch sit on the right, followed by the theme switch;
+  - the old outlined SCREENER / STRESS TEST buttons, the tinted background and the blue-to-gold line are gone; the bar is the page colour with a faint line under it.
+- **Tablets (up to 1180px) and phones:** the links become icons, and the names stay as tooltips and for screen readers. Phones skip the Search icon, because the logo goes home. Stock pages on phones hide the links to make room for the search box and the median switch.
+- **Headline:** "Search a company. Get the full story." is on one line and scales to fit any screen. The line under it ("Fundamentals, risks and con-call notes…") is removed.
+- No Worker change. Assets `?v=114`, cache `plutus-v114`.
+
+### What changed in v80 — new home page
+- **A light top bar, only on the home page:**
+  - the PLUTUS logo on the left;
+  - plain text links in the middle: **Search** (the page you're on), **Screener**, **Stress test** and **Compare**;
+  - the theme switch on the right;
+  - no outlined buttons, tinted background or coloured line. The other pages keep their bar.
+- **A headline above the search box:** the Spark Coin, then **"Search a company. Get the full story."** (the second sentence in the blue gradient), then one line: "Fundamentals, risks and con-call notes for NSE and BSE companies."
+- **One search box:**
+  - the Search / Screen stocks / Stress test tabs, the home-page screen box, the stress-test box and their chips are gone;
+  - Compare moved into the bar;
+  - the "Try" chips stay;
+  - press **/** anywhere on the home page to jump to the search box (a small "/" hint shows in the box).
+- **Markets moved out of the bar:** the Nifty, Sensex, Bank Nifty, VIX and USD/INR ticker is now a slim strip scrolling along the bottom of the home page.
+- **Phones:** the logo shows as the coin only, and the links are Screener, Stress test and Compare. The ticker strip stays at the bottom.
+- No Worker change. Assets `?v=113`, cache `plutus-v113`.
+
+### What changed in v78 — Stress test fixes
+- **Portfolio value, Equal weights and Clear all** now sit **above** the holding tiles, with the tip line under them.
+- **Ask Plutus on the Stress test:** while the run bar is on screen, an **Ask Plutus** button sits inside the bar, next to Run, and the floating button steps aside so it no longer covers the bar. Scroll down to the results and the floating button comes back. On phones the bar shows just the mic button and **Run test**.
+- **Home page → Stress test** now opens the Stress test page on its start screen with the three cards (no more search box on the home page). The top-bar Stress test button and any return to the page also open on the start screen. "Continue with your saved portfolio" brings back your holdings and the last results.
+- **Add stocks and funds starts with an empty list.** It no longer opens the saved portfolio. The saved one is put aside, not deleted: it stays on the start screen as "Continue with your saved portfolio" until you build a new one. **Import from your broker** works the same way, so the file replaces the list instead of mixing with it.
+- No Worker change. Assets `?v=111`, cache `plutus-v111`.
+
+### What changed in v77 — new logo: the Spark Coin (ocean gradient)
+- **New mark everywhere the old orb was:**
+  - the top bar, the big PLUTUS title on the home page and the install pop-up now show the **Spark Coin**: a coin in a royal-blue-to-navy gradient with a cream four-point spark;
+  - in dark mode the gradient is a little lighter, with a soft glow, so it stands out on the dark background.
+- **Icons:** new browser-tab icon (`icons/favicon.svg`, plus `favicon-48.png`) and new phone and app icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`). The app icons show a cream coin with a blue spark on the gradient tile. The icon links carry `?v=110` so browsers pick up the new ones.
+- **Fix (from v76):** the Stress Test button in the top bar had lost its pill border, because a new Stress-test style shared its class name. That style now applies only inside the holdings screen.
+- Phones that already installed Plutus as an app may keep the old home-screen icon until the app is removed and added again. That's how Android and iOS handle icon changes.
+- No Worker change. Assets `?v=110`, cache `plutus-v110`.
+
+### What changed in v76 — "Two steps, then we test" holdings screen
+- After you pick a way to start, the Stress test heading changes to **"Two steps, then we test."** The heading is centred, with "← Other ways to start" centred under it.
+- **Step 1 · What you own** — one card:
+  - a single search row: search, ₹ value / Shares, the amount and **Add**;
+  - Import CSV, Add a mutual fund and Sample portfolio as links;
+  - each holding is a **tile** with its logo, name, symbol and the value (₹ with Indian commas, or shares / units);
+  - you can edit the value and the weight % right in the tile, and × removes the holding;
+  - mutual-fund tiles keep the "Test its stocks" switch;
+  - Portfolio value, Equal weights and Clear all sit under the tiles.
+- **Step 2 · How big a fall could you live with?** — four tiles (10% Careful, 20% Balanced, 30% Patient, 40% Long haul) plus a **Your own** box for any value from 5 to 90%. The chosen tile is highlighted.
+- **Run bar** — Portfolio value, Holdings, Loss limit (with the ₹ amount it means) and **Run stress test**. It stays at the bottom of the screen while you edit. Ask Plutus moves up so it doesn't cover the bar.
+- **Phones:** one tile per row, with the value under the name; the search row stacks; the run bar shows Value, Loss limit and Run.
+- No Worker change. Assets `?v=109`, cache `plutus-v109`.
+
+### What changed in v75 — Screener heading centred
+- "Stock screener", "Find companies by the numbers" and the line under it are now centred on the Screener page (desktop and phone).
+- Assets `?v=108`, cache `plutus-v108`.
+
+### What changed in v74 — the new start screen shows for everyone
+- In v73 the start screen appeared only when **no** holdings were saved, so anyone who had used the Stress test before still went straight to the old editor. Now it shows on **every** visit to the Stress test.
+- If you have saved holdings, a **"Continue with your saved portfolio"** strip sits above the three cards (number of holdings and the first few names). Tap it to open your holdings.
+- "← Other ways to start" is always there in the editor until results are shown.
+- Shared links, "Stress test these" from the Screener and the home-page shortcuts still go straight to the editor or the results.
+- Assets `?v=107`, cache `plutus-v107`.
+
+### What changed in v73 — a new Stress test start screen
+- **Three ways to start.** With no holdings yet, the Stress test opens on a centred headline and three large cards:
+  - **Import from your broker** — choose the holdings CSV from Zerodha, Groww, Upstox, Angel One and others;
+  - **Add stocks and funds** — opens the holdings editor with the search box ready;
+  - **Try a sample portfolio** — loads the sample and runs the test straight away.
+- **"What you'll find out"** — four short points under the cards: worst past crash (2008, COVID and 12 more), your breaking point, a year of possible futures (Monte Carlo) and what drives the loss. A one-line privacy note sits below.
+- **The editor appears only when needed.** It opens after you pick a card, import a file or have saved holdings. "← Other ways to start" goes back while the list is empty, and **Clear all** returns to the start screen.
+- Links from the home page, the Screener ("Stress test these") and shared links still open the editor or the results directly.
+- **Phones:** the cards stack, with the icon on the left; the four points go in one column.
+- No Worker change. Assets `?v=106`, cache `plutus-v106`.
+
+### What changed in v72 — a cleaner Screener
+- **One large text box.** The Screener now opens on a single, borderless box where you write the screen (e.g. "Return on equity > 20 AND Debt to equity < 0.5"). Under it sits one quiet row: **All fields**, the sector and industry pickers, **Save**, **Clear**, and a **Run ↵** button. Ctrl/⌘ + Enter still runs it.
+- **Ready-made screens as cards.** Below the box, the presets are cards. Each card has:
+  - a tag (Quality, Growth, Value, Momentum, Income, Safety …);
+  - a one-line description;
+  - a live count of how many Nifty 500 companies match right now.
+  
+  Tap a card to run it, then change the query as you like. Your saved screens show up as cards too, with a × to delete.
+- **Results replace the cards.** Running a screen hides the cards and shows the results table. "← Ready-made screens" brings the cards back.
+- **Phones:** the tools stack and the pickers go full width; Run is a full-width button; cards sit two to a row (one on very small screens).
+- No Worker change. Assets `?v=105`, cache `plutus-v105`.
+
+### What changed in v71 — Ask Plutus on the Screener and the Stress test
+- **Ask Plutus button on both pages** (same live voice, Charon, Indian-English accent). Tapping it starts the live conversation; typed questions work too (and after a call ends). On desktop the panel docks to the bottom-right so the results stay visible; on phones it is a shorter sheet with **View** links.
+- **Screener — build and run only.** Say or type what you want ("large-cap private banks with ROE above 15", "debt-free IT companies", "only show pharma", "make it ROE above 25") and Plutus writes the query, sets the sector / industry pickers, runs it and says how many companies matched. It never names, ranks or recommends companies. Everyday words get standard meanings (large caps = market cap above ₹1 lakh crore, debt-free = debt to equity below 0.1, quality = ROCE and ROE above 15, cheap = P/E below industry P/E …) and it says the numbers it used. If a query can't be read it fixes it itself.
+- **Stress test — answer and control.** It explains your own results from everything on the dashboard (stress zone, VaR, drawdown, beta, concentration, liquidity, which holdings drive the loss), switches the ready scenarios ("what about the COVID crash?"), and sets the **Build your own scenario** sliders for any what-if ("crude up 50% and the rupee falls 10%"), then reads out the result, the drivers and the holdings hit hardest. It doesn't change your holdings. No buy / sell advice.
+- **Separate limits:** stock pages, the Screener and the Stress test each get their own 3 live conversations an hour / 10 a day per visitor. Typed questions on these two pages: up to 120 a day per visitor (`PAGE_CHAT_DAILY`).
+- **Worker:** `/live-token` takes `page` (stock / screen / stress) with its own fixed rules and tools; new `POST /page-chat` for typed questions (Gemini with the same rules; the page runs the functions); `/live-clip` also makes the Screener and Stress test welcomes; `/caps` is v14.
+- **After you push:** redeploy `worker/worker.js`.
+- Assets `?v=104`, cache `plutus-v104`.
+
+### What changed in v70 — instant Talk to Plutus, exact con-call answers, screener returns & momentum, your own stress scenario
+- **Talk to Plutus starts at once.** The welcome used to wait for the token, the connection and the model to speak it (3–4 seconds, because the welcome recordings had never been made). Now:
+  - the Worker makes the welcome and "let me check" recordings itself the first time anyone asks (new `GET /live-clip`, Gemini text-to-speech, kept for 30 days) — no GitHub Action needed;
+  - the recording, the Worker and the company brief are fetched as soon as a stock page opens, so the tap plays the welcome within a quarter second (a soft chime answers the tap if the recording isn't ready);
+  - the token is asked for at the same moment as the microphone, and the mic opens as soon as the line is up — you can talk over the welcome;
+  - the welcome is shorter: "Hi, I'm Plutus. What would you like to know about this company?"
+- **Exact answers, no beating around the bush.** New `get_con_call` tool: "list the questions asked on the con call" now reads the whole transcript and gives every analyst question in order, with who asked and from which firm (also opening remarks and the full Q&A, for any quarter). New rules: the first sentence answers the question; lists are given in full, never summarised into themes or cut short.
+- **Screener — new fields** (refreshed every weekday from 5 years of daily prices): Return 1 day / 1 week / 1, 3, 6 months / 1 year / YTD, Return 3 and 5 years CAGR, Price vs 50 / 200 DMA, RSI, Momentum score (0–100), Relative strength 6 months (vs Nifty), Volatility, Beta. **Sector and Industry pickers** (every Nifty 500 company now has its NSE sector). Five new ready-made screens (Momentum leaders, Long-term wealth creators, Quality on a dip, Low-volatility large caps, Oversold quality). Negative numbers in brackets.
+- **Stress test — Build your own scenario:** sliders for the Nifty 50, mid & small caps, crude oil, dollar vs rupee, RBI interest rates and any one sector, with six starting points (Oil shock, Rupee slide, Rate hike cycle, Global sell-off, IT slowdown, Bull run). Live result: P&L, value after, vs Nifty, return to recover, what drives it, hit hardest and holds up best. Holdings now also get their sector betas from the new sector data.
+- **After you push:** redeploy `worker/worker.js` (for `/live-clip`, `get_con_call` and the new rules). Then run Actions → **Build screener data** → mode **prices** once, so the new screener fields fill in straight away (otherwise they arrive with the next weekday run at 17:30 IST).
+- New files: `js/sectors.js`, `js/concall.js`, `tests/concall.test.js`. Assets `?v=103`, cache `plutus-v103`.
+
+### What changed in v69 — Ask Plutus opens straight into the live conversation, in a male voice
+- **Starts by itself:** tapping **Ask Plutus** on a stock page starts the live conversation straight away (the mic opens and Plutus says hello). The "Talk to Plutus · LIVE" button restarts it after it ends; typed questions return when the call ends. Where Live isn't available, Ask Plutus opens the regular mic as before.
+- **Male voice:** Talk to Plutus now speaks as **Charon**, a male voice, in English with an Indian accent (Hindi in Hindi), natural pace, warm tone. Still one voice for everyone, enforced by the Worker. **Redeploy `worker/worker.js`.**
+- **Welcome clips:** they are now `audio/live/intro-Charon-en.m4a` / `intro-Charon-hi.m4a` (+ fillers). If you made the Kore clips, run Actions → **live-clips** once more; until then Plutus says the welcome itself. The old `*-Kore-*.m4a` files can be deleted.
+- The live call now starts inside the tap itself (the company data is gathered while the mic opens), so browsers never block the mic or the sound.
+- Assets `?v=102`, cache `plutus-v102`.
+
+### What changed in v68 — Talk to Plutus: a live voice conversation
+- **"Talk to Plutus · LIVE"** in the Ask Plutus panel: a real conversation instead of ask → wait → listen. Just talk; Plutus answers in about a second, and you can interrupt it mid-sentence. Built on Google's Gemini Live, the same design as Nishpaksh's voice guide (instant welcome clip, noise gate, seamless audio, watchdog that un-sticks a silent answer, 45 s quiet / 8 min limits), adapted to Plutus.
+- **What Plutus-specific means here:**
+  - **Big documents:** the annual report and con calls are not stuffed into the conversation. The guide calls `search_report` and the page answers with the best passages (the same search Ask Plutus uses); while documents are still being prepared it says so and answers from the screener figures.
+  - **Exact numbers:** only the company data on the page and the passages count. Every figure the guide says is checked in the browser; one that is in none of its sources gets a ⚠ under the caption. Each answer shows **From:** (e.g. *Annual report FY26 + Q2 FY27 call*).
+  - **Points at the page:** "show me the peers" scrolls to the Peer arena and outlines it (`show_section`: about, business results, key numbers, business model, business metrics, trajectory, shareholding, peers, strengths & weaknesses, news). On phones a **View** link tucks the panel away.
+  - **No advice:** no buy / sell / hold, no price targets; losses are said in words ("fell 12 percent"), never "minus"; amounts in crore and lakh.
+  - **Any language:** answers in the language you speak — English, Hindi, Hinglish or any other — and switches when you do.
+  - **No logins:** 3 live conversations an hour and 10 a day per visitor, at most 3 running site-wide at once (all adjustable).
+- **One voice for everyone:** Kore, speaking English with an Indian accent (Hindi in Hindi), at a natural pace and a warm tone. There is no voice picker; the Worker enforces it. It runs on Gemini's free tier.
+- **Controls:** Mute, End, Skip intro.
+- **Falls back cleanly:** no mic permission, the hourly limit, Live switched off or unavailable → a plain message, and the regular mic / typed Ask Plutus keeps working (typed questions are unchanged).
+- **Worker:** new `POST /live-token` — checks the site origin, counts the visitor, builds the fixed rules + the page's facts, and mints a **one-use Gemini token** locked to the model, instruction and tools (the Gemini key never reaches the browser). `/caps` is v13 and reports `live`.
+- **Recordings (optional, faster start):** `scripts/live_clips.py` + Actions workflow **live-clips** make `audio/live/intro-Kore-en.m4a` / `intro-Kore-hi.m4a` and three "let me check the report" fillers per language with Gemini TTS (8 small files; one run on the free quota). Until they exist, the guide says the welcome itself (a few seconds slower).
+- **Setup (once):**
+  1. Cloudflare → Worker → Settings → Variables: add secret **`GEMINI_API_KEY`** (from Google AI Studio; optional `GEMINI_API_KEY_2`…`_5` for more free quota). Keys live only in Cloudflare secrets, never in the repo.
+  2. Optional: `LIVE_MODEL` (default `gemini-3.1-flash-live-preview`), `LIVE_HOURLY`, `LIVE_DAILY`, `LIVE_CONCURRENT`, `LIVE_MAX_SECONDS`, `LIVE_ENABLED=0` to switch it off.
+  3. **Redeploy `worker/worker.js`.** The button appears once `/caps` says `live: true`.
+  4. Optional: GitHub → Settings → Secrets → Actions: `GEMINI_API_KEY`, then Actions → **live-clips** → Run workflow.
+- New files: `js/talk.js`, `tests/talk.test.js` (`node tests/talk.test.js`), `audio/live/intro.json`, `scripts/live_clips.py`, `.github/workflows/live-clips.yml`.
+- Assets `?v=101`, cache `plutus-v101`.
+
+### What changed in v67 — Correct event labels in the news sidebar
+- **Regulatory before "Big order":** any authority (EPFO, ESIC, GST / tax, customs, SEBI, RBI, courts, tribunals, NCLT, NGT, pollution boards, USFDA, CCI, stock exchanges …) or penalty wording (penalty, fine, violation, non-compliance, show-cause / demand notice, raid, probe, attachment, imposes, levied, "Action(s) initiated or orders passed") makes an item Regulatory — e.g. "receives EPFO order of ₹36.36 lakh for PF violations" is no longer a Big order.
+- **Big order** must read like a business win (bags / wins / secures an order, contract, project; LoA; purchase or work order; L1 bidder) and be worth at least ₹1 crore — never a few lakh, never an authority's order. "Order book" is not an event.
+- **Fewer false labels:** employee / Diwali / performance bonuses are not "Bonus"; land, talent or customer acquisition is not "Takeover"; brokerages' rating changes (buy / sell / target price) are not "Credit rating"; auditor and scrutiniser appointments are not "Management"; "Notice of AGM / board meeting" is not regulatory; "Bank" no longer matches "ban".
+- Checked against 72 headlines and filing titles.
+- Assets `?v=100`, cache `plutus-v100`.
+
+### What changed in v66 — Company events and exchange announcements in "Latest In News"
+- **Corporate actions:** bonus, split, dividend, buyback and rights issues from the exchange, with ex-dates; upcoming ones flagged.
+- **Key events:** every exchange filing and headline is sorted into the event a shareholder acts on — Takeover / M&A, Bonus, Split, Buyback, Dividend, Big order, Regulatory (SEBI, RBI, tax, court, USFDA …), Credit rating (CRISIL, ICRA, CARE, India Ratings …), Fund raise, Results, Promoter / stake, Management — each with its own coloured label. The same event from a filing and the press is shown once (the filing preferred). A third news search looks for takeovers, open offers, bonus, splits, big orders, SEBI action and rating changes.
+- **Announcements:** the company's filings from the last 3 months (linked to the PDF), with routine ones (trading window, newspaper notices, duplicate certificates, compliance certificates …) behind "Show routine filings". "All ↗" opens the exchange page.
+- **Filters:** All · Events · Filings · News, with counts. Headlines (company + industry) are unchanged.
+- **Worker:** new route `?corp=<NSE symbol>&bse=<BSE code>` — NSE corporate announcements and corporate actions (with the cookies NSE's home page sets), falling back to BSE's API; cached 30 min, last good copy kept 3 days. **Redeploy `worker/worker.js`.** If both exchanges refuse, key events still come from the news.
+- The BSE scrip code is read from the screener.in page (`bseCode`).
+- Assets `?v=99`, cache `plutus-v99`.
+
+### What changed in v65 — Business Metrics fill each row
+- **Business Metrics** are now one grid that fills each row before starting the next, instead of a separate block (and half-empty row) per business segment. The segment (Jio, Retail, O2C …) is a small label on each card.
+- **Fix:** metric names no longer show a stray pill outline (a class-name clash with the v61 count badges, now `.bm-cnt`).
+- Assets `?v=98`, cache `plutus-v98`.
+
+### What changed in v64 — Business model cards open by default
+- Income statement, "Its edge" and "What could hurt it" now start expanded (tap the heading to collapse). The other explanations stay behind "Show details".
+- Assets `?v=97`, cache `plutus-v97`.
+
+### What changed in v63 — Light by default, borderless ticker
+- **Light mode by default:** every new visit opens in light mode. Switching to dark lasts for that browser tab only (sessionStorage `plutus.theme.v2`); the old saved choice (`plutus.theme.v1`) is cleared.
+- **Home-page ticker:** no border or background; it runs from the left edge of the screen to the dark-mode switch and fades out softly on both sides.
+- Assets `?v=96`, cache `plutus-v96`.
+
+### What changed in v62 — vs Nifty 50, cleaner tables, responsive everywhere
+- **Stress test → "vs Nifty 50" section:** crises where you fell less than the Nifty, downside and upside capture, months you beat it; growth of ₹100 against the Nifty (last 10 years), every past crisis side by side, and a You vs Nifty table (yearly return, volatility, 1-month VaR 99% and expected shortfall, max drawdown, worst crisis, beta) marked Better / Worse. New engine function `vsNifty`.
+- **Table fix:** tables on the stress page no longer show a white first column on the beige page; "via fund" tags sit neatly under the name.
+- **Responsive:** checked home, stock, screener, compare and stress pages at 320–1920 px. Screener / Stress test buttons turn icon-only under 900 px; on phones, stock pages keep the search box and a short "Median" switch in the top bar; the scenario picker wraps; Key Numbers stay two columns on the smallest phones; paragraphs are left-aligned (not justified) on phones.
+- **Brackets, not red:** the income statement shows deductions in brackets in neutral colour; the price change under a company name shows a fall as ▼ (21.50) (0.61%) with only the arrow in red.
+- Assets `?v=95`, cache `plutus-v95`.
+
+### What changed in v61 — Crisp stress dashboard, quieter business model, ticker in the top bar
+- **Stress test rebuilt as a dashboard.** A stress-zone gauge (Low / Moderate / Elevated / High / Severe, score 0–100 from worst-case loss vs your limit, 1-month VaR, beta, concentration, liquidity and today's volatility) heads six sections of metric cards and charts:
+  - *Stress impact* — stressed P&L, stressed return, stressed value (NAV), return needed to recover, recovery period; pick any of 30 scenarios (or click a bar in the all-scenarios chart); crisis replay folded away.
+  - *Downside risk* — historical VaR 95% and 99%, stressed VaR, expected shortfall (1 day / 10 days / 1 month), maximum drawdown; return histogram with VaR lines and a drawdown chart.
+  - *Market & macro* — beta, downside beta, stressed volatility, and the impact of rates up 2%, rupee 10% weaker, crude up 25%, P/E down 20% and the market down 10%, with a sensitivity chart.
+  - *Diversification* — top-5 exposure, HHI, average and stressed (crisis-day) correlation, correlation heatmap (normal / in crises), sector concentration, component VaR and marginal VaR by holding.
+  - *Liquidity* — days to sell everything, half sold in, stressed cost of selling, liquidity-adjusted loss.
+  - Every number has an "i" for its definition; "Show explanations" opens them all. Method and data checks are folded away.
+- New engine functions: `betas`, `stressedVol`, `corrMatrix`, `componentVaR`, `peCompression`, `cagr`, `recovery`, `stressZone`. Monte Carlo and the long text sections are no longer shown.
+- **Business model:** the one-line summary and item names only; "Show details" reveals the explanations. Income statement (with revenue and net margin in its header), edge and risks are collapsed cards.
+- **Market ticker** moved into the top bar, in line with the dark-mode switch; pause button removed (it still pauses on hover).
+- Assets `?v=94`, cache `plutus-v94`.
+
+### What changed in v60 — Live market ticker on the home page
+- **A strip that moves continuously across the top of the home page:** Nifty 50, Sensex, Nifty Bank, India VIX; S&P 500, Dow Jones, Nasdaq, FTSE 100, DAX, CAC 40, Nikkei 225, Hang Seng, Shanghai; gold, silver, Brent and WTI crude, natural gas, copper; and USD / INR.
+- **Top gainer and top loser** of the day in the Nifty 500, with price and change; tap either to open the company.
+- Each item shows the price, the change and the % change with a green up or red down arrow. Falls are in brackets (the arrow carries the colour, the numbers don't).
+- Pauses on hover or with the pause button; refreshes every 2 minutes; still list instead of motion for reduced-motion settings; home page only.
+- **Worker:** new route `?ticker=1` — one Yahoo quote call for the markets and five for the Nifty 500 (symbols from `data/screen/universe.json` on GitHub), shared by all visitors through a 2-minute cache. **Redeploy `worker/worker.js`**; until then the ticker shows the markets only (no gainer / loser).
+- Assets `?v=93`, cache `plutus-v93`.
+
+### What changed in v59 — Every holding of a fund is shown and used
+- **All stocks used:** the 60-stock cap and the 97% cut-off are gone; up to 250 stocks per fund are matched and tested.
+- **"Show all N holdings"** under each fund lists three groups: stocks tested; stocks that couldn't be matched to an NSE listing (greyed); cash, bonds and other assets (greyed) — each with its count and share of the fund.
+- **Better classification:** Groww's own type label decides what is a stock, so companies with words like "cash", "deposit" or "futures" in their names are no longer mistaken for cash.
+- **Results note** says how many of a fund's stocks were tested, and how many weren't matched or had no price history.
+- Assets `?v=92`, cache `plutus-v92`.
+
+### What changed in v58 — Mutual funds are tested through their stocks
+- **Look-through:** an equity mutual fund is no longer one line. Plutus fetches the fund's latest published portfolio (from Groww, through the Worker), matches its stocks to NSE listings (screener.in names first, then Yahoo search) and tests the fund as those stocks — up to its 60 biggest, with cash, bonds and unmatched stocks spread across them in proportion.
+- **Combined with your own stocks:** a stock you hold directly and through a fund becomes one line ("direct + via …"), so concentration, risk share and crisis losses reflect your true exposure.
+- **Under each fund in your holdings:** a "Test its stocks" switch, the number of stocks and portfolio month, and "Show stocks" with each stock's weight in the fund.
+- **Safe fallbacks:** a fund under 80% in stocks (hybrid, debt), or one whose portfolio can't be fetched or matched (under 60% of its stocks), is tested on its daily NAV as before. "Your mutual funds" in the results says which way each fund was tested.
+- **Long tables** (risk contribution, crisis drivers, factor detail, data checks) show the first 15 holdings with "Show all".
+- **Worker:** new route `?mfh=<AMFI code>&q=<scheme name>` (cached 12 h, last good copy kept 30 days). Groww's endpoints are unofficial and may change or be blocked; if they fail, funds fall back to NAV. **Redeploy `worker/worker.js` to Cloudflare** for this to work.
+- Assets `?v=91`, cache `plutus-v91`.
+
+### What changed in v57 — Key terms highlighted and a live crisis replay
+- **Key terms stand out:** VaR, expected shortfall, stressed VaR, beta, volatility, drawdown, correlation, Monte Carlo, reverse stress test, factor model, sensitivity, risk contribution, P/E, EPS, credit losses, price impact, liquidity and more are shown as highlighted pills the first time they appear in each section; hover or tap any of them for a plain-English definition.
+- **"Watch your portfolio live through a crisis":** an animated replay of your holdings' real day-by-day moves on today's ₹ value, against the Nifty 50 and your loss limit. Pick from the 8 worst crises, play / pause / replay, 1× / 2× / 4× speed. A live readout shows date, value, loss and phase; a badge pops when the loss limit is crossed; the low point is marked; a one-line summary appears at the end. Starts when scrolled into view; respects reduced-motion settings.
+- **Key numbers count up** when the results appear.
+- Assets `?v=90`, cache `plutus-v90`.
+
+### What changed in v56 — Stress test rebuilt on the full stress-testing framework
+- **Eight tests, one page, in order:** 01 Historical stress · 02 Hypothetical stress · 03 Factor sensitivity · 04 Business stress · 05 Monte Carlo · 06 Reverse stress test · 07 Liquidity stress · 08 Risk breakdown · 09 Data and method. The sticky bar jumps to each and follows the scroll.
+- **Loss limit:** set the loss you can't accept (default 30%, saved in the browser). Every scenario beyond it is flagged; the summary says how many break it; the reverse stress test works back from it.
+- **Results at a glance:** limit alert, risk-vs-market badge, six key numbers (portfolio value, worst-case loss, loss in a bad month = 30-day VaR, loss in a bad year = Monte Carlo 95% VaR, volatility, days to sell half), every scenario on one chart with the limit line, "What this means" and "What moves the worst crisis most" (information, not advice).
+- **Historical:** 14 crises (added European debt crisis 2011, China crash 2015–16, Russia–Ukraine 2022, 2022 global rate hikes) with worst day, worst month, deepest fall and recovery time for each, plus holding and sector contributions.
+- **Hypothetical:** 16 ready scenarios — market crashes (Nifty / midcap / smallcap), economic shocks (rates, rupee, crude, stagflation) and sector shocks (banking credit losses, IT spending, FMCG costs, auto demand, pharma, oil & gas, real estate, infrastructure) — plus a builder with midcap and smallcap sliders. Mid and small caps use SEBI's market-cap ranks.
+- **Factor sensitivity:** the portfolio's beta to the market, size, sectors, rupee and crude, with ±10% effects; per-holding detail.
+- **Business stress:** revenue, margin, interest-cost and P/E shocks (mild / moderate / severe) turned into stressed EPS and stressed price from screener.in financials; banks via credit losses.
+- **Monte Carlo:** historical bootstrap and a fat-tailed Student-t simulation side by side — 1-year 95% / 99% VaR, expected shortfall, chance of a loss.
+- **Reverse stress test:** five routes to your limit (market alone, broad crash, repeat of the worst crisis, one sector, business deterioration) and whether each has happened before.
+- **Liquidity:** days to sell at normal and halved volume, the cost of selling (spread + square-root price impact) and a liquidity-adjusted worst case.
+- **Risk breakdown:** key measures table, risk contribution by holding and by sector (shares of volatility), VaR three ways, stressed VaR, Kupiec check, crash-day diversification.
+- **Design:** clear H1 → H2 → H3 hierarchy, a "Key finding" at the top of each section, key numbers in bold, key terms with hover / tap definitions, chart key, no minus signs (losses are labelled as losses; falls are written in words).
+- **Data job:** `scripts/build_risk.py` now also fetches Nifty Midcap and Smallcap indices (several tickers tried). Re-run Actions → "Build stress test data" once.
+- Assets `?v=89`, cache `plutus-v89`.
+
+### What changed in v55 — Ask Plutus: the same, best answer every time
+- **Waits for the annual report.** A question that names the annual report (even with the con call) is held until the report has loaded, instead of being answered from the con calls alone.
+- **Fair share for both documents.** "Compare the report with the call" / "what the report says that the call didn't" questions get 16 passages split evenly between the annual report and the calls (was 9, with the calls taking at least 5). "List every / all…" questions also get 16, with up to 8 from one section (was 4).
+- **Steadier answers (Worker).** Temperature 0 for every AI service, so the same passages give the same answer. Broad questions must come back thorough and well cited; a thin answer is passed to the next service (kept as a fallback). Only good answers are cached, under a new cache key, so weak answers cached earlier are dropped.
+- **New prompt rule (6c)** for comparisons: list each item from the report with its source, then say for each whether the call discussed it.
+- **Redeploy the Worker** (`worker/worker.js`). Assets `?v=88`, cache `plutus-v88`.
+
+### What changed in v54
+- Stress test results are now one continuous page, like a stock page: numbered sections (01 Overview … 07 Data and method) one after another. The sticky bar jumps to a section when tapped and highlights the section you're reading as you scroll. All charts draw straight away. Assets `?v=87`, cache `plutus-v87`.
+
+### What changed in v53
+- Business results: "Show numbers" now sits to the right of the Yearly / Quarterly switch.
+- Navbar: Screener and Stress test sit together as a pair (10px apart), with even 20px spacing around them.
+- Stress test holdings: a remove (bin) button on every row, alongside "Clear all". On phones each holding is a small card (name and remove on top, value and weight below), so nothing runs off the screen.
+- Stress test result tabs use the same full-width section bar as the stock pages (Overview … Data and method spread across the width, underline on the active one).
+- Assets `?v=86`, cache `plutus-v86`.
+
+### What changed in v52
+- The navbar no longer shows the Screener button while you're on the screener. Assets `?v=85`, cache `plutus-v85`.
+
+### What changed in v51
+- The navbar no longer shows the Stress test button while you're on the stress test page. Assets `?v=84`, cache `plutus-v84`.
+
+### What changed in v50 — Stress test, redesigned
+- **Home:** a third hero tab, **Stress test** (beside Search a stock and Screen stocks): add a stock you own, or start from a sample portfolio, your broker's CSV or mutual funds. The home navbar is now just the theme switch (no bar, no Screener / Stress test buttons); "Stress test your portfolio" under the search box is gone.
+- **Stress test navbar** now has the "Search another company" box, like the other pages.
+- **Holdings:** enter ₹ value or shares; every row has an editable **weight %** (others rescale so the total stays the same), an editable **portfolio value**, **Equal weights** and one **Clear all** button instead of a × on every row (set a value or weight to 0 to remove one). Share counts show their ₹ value once the price loads.
+- **Results:** a summary first — risk compared with the market (badge), worst past crash, a bad day, **a bad month (30-day VaR)**, days to sell half, and a plain-language "What this means" — then tabs: Overview · Past crashes · What if… · Risk numbers · Selling · Next 12 months · Data and method. "?" marks explain every measure.
+- **Stronger maths (js/stress-engine.js):** 1-, 10- and 30-day VaR from overlapping real-history windows (no √t shortcut), expected shortfall, EWMA "recent conditions" VaR, Cornish-Fisher fat-tail VaR, Basel-style stressed VaR (worst 250-day window since 2004), Kupiec back-test, each holding's share of worst-day losses (component ES), concentration (largest, top 5, effective number of holdings, biggest sector), worst peak-to-trough fall since 2004 and its recovery, Blume-adjusted betas, a 90% range on crash results for holdings that weren't listed, and per-holding data checks (short history, thin trading, stale price). NBFCs now map to Nifty Financial Services, not Nifty Bank.
+- Assets `?v=83`, cache `plutus-v83`.
+
+### What changed in v49
+- Stress test → **Add a mutual fund**: suggestions now show the full fund name with plan and option underneath (Direct · Growth first), with arrow keys and Enter. The amount is entered in a proper dialog (₹ value now, or units at the latest NAV) instead of a browser prompt. Assets `?v=82`, cache `plutus-v82`.
+
 ### What changed in v48 — Portfolio stress test (`#/stress`)
 - **New page, "Stress test"** (top bar, home page, and a "Stress test these" button on screener results). Add holdings by search, a broker holdings CSV (Zerodha / Groww / Upstox / generic), mutual funds (via MFapi.in), or the sample portfolio. Holdings are saved only in the browser; "Copy share link" puts them in the URL.
 - **What it shows:** 10 Indian crash replays (2004 election → early-2026 sell-off) next to the Nifty; loss by holding with a "−10%" what-if; loss by sector heat map; a shock builder (Nifty, two sectors, USD/INR, crude, 8 presets); loss vs Nifty fall; reverse stress test; 1-day / 10-day VaR and expected shortfall with a Kupiec model check; crash-day beta and correlation; days to sell 25 / 50 / 100 % by SEBI's AMFI method; a 10,000-path one-year Monte Carlo; a plain-language summary; Save as PDF.
