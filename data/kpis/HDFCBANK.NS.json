@@ -1,0 +1,104 @@
+{
+ "symbol": "HDFCBANK.NS",
+ "bundle": "e6711cdfa7599aa1efb6",
+ "made": "2026-12-11T18:46:00.576Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "CASA ratio",
+   "value": "32",
+   "unit": "%",
+   "period": "as of 30 Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "CASA ratio 38% 38% 35% 34% 32% 32%",
+   "source": 1,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 14
+  },
+  {
+   "name": "Branch network",
+   "value": "9706",
+   "unit": "branches",
+   "period": "as of 30 Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "9,499 9,545 9,616 9,689 9,694 9,706",
+   "source": 3,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 12
+  },
+  {
+   "name": "Gross Advances",
+   "value": "30608",
+   "unit": "₹ bn",
+   "period": "as of 30 Jun 2026",
+   "segment": "",
+   "change": "up 3.4% QoQ, up 15.4% YoY",
+   "quote": "Gross Advances 26,532 29,600 30,608 3.4% 15.4%",
+   "source": 5,
+   "doc": "Investor presentation · Jul 2026",
+   "page": 10
+  },
+  {
+   "name": "EOP advances under management",
+   "value": "33074",
+   "unit": "₹ bn",
+   "period": "as of 30 Sep 2026",
+   "segment": "",
+   "change": "up 15.3% YoY",
+   "quote": "27,820 28,688 29,460 30,573 31,272 33,074",
+   "source": 6,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 7
+  },
+  {
+   "name": "CET 1 ratio",
+   "value": "17.1",
+   "unit": "%",
+   "period": "as of 30 Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "17.0% 17.1% 19.1% 18.9%",
+   "source": 7,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 40
+  },
+  {
+   "name": "Gross NPA ratio",
+   "value": "1.11",
+   "unit": "%",
+   "period": "as of 30 Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "1.37% 1.11%",
+   "source": 7,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 40
+  },
+  {
+   "name": "Credit cost",
+   "value": "55",
+   "unit": "bps",
+   "period": "Q2 FY27",
+   "segment": "",
+   "change": "",
+   "quote": "51 bps 55 bps",
+   "source": 8,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 18
+  },
+  {
+   "name": "Top 20 borrower exposure",
+   "value": "9.5",
+   "unit": "%",
+   "period": "as of 30 Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "9.7% 9.4% 9.2% 9.4% 10.2% 9.5%",
+   "source": 10,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 33
+  }
+ ]
+}
