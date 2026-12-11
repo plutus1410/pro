@@ -463,3 +463,71 @@ body.on-home .site-nav.home-nav { gap: 34px; }
 .topbar .brand { font-size: 26px; }
 @media (max-width: 1180px) and (min-width: 641px) { .topbar .brand { font-size: 24px; } }
 @media (max-width: 640px) { .topbar .brand { font-size: 24px; } }
+
+/* ======================================================================================================
+   v100 — phones: logo on the left, a menu button on the right; the tools and the light / dark switch live in a side menu
+   that slides in from the right (closed by default). Home: a two-line headline 90% of the screen wide, then the search box,
+   the chips and the market strip.
+   ====================================================================================================== */
+.menu-btn, .side-menu, .side-scrim { display: none; }
+@media (max-width: 640px) {
+  .topbar .site-nav, .topbar #themeBtn, .topbar #scrLink, .topbar #stLink { display: none !important; }
+  .menu-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-left: auto; flex: none; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--hi); cursor: pointer; }
+  .topbar .mini-search:not(.hidden) ~ .menu-btn, .topbar .cmp-btn:not(.hidden) ~ .menu-btn { margin-left: 8px; }
+  .menu-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  body.side-open .menu-btn { border-color: var(--accent); }
+
+  .side-scrim { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(10, 16, 30, .38); opacity: 0; transition: opacity .25s ease; }
+  .side-scrim[hidden] { display: none; }
+  body.side-open .side-scrim { opacity: 1; }
+  .side-menu { display: flex; flex-direction: column; gap: 6px; position: fixed; top: 0; right: 0; bottom: 0; z-index: 91; width: min(80vw, 310px);
+    padding: 14px 14px max(18px, env(safe-area-inset-bottom)); background: var(--bg); border-left: 1px solid var(--line); box-shadow: -18px 0 40px rgba(10, 16, 30, .18);
+    transform: translateX(104%); visibility: hidden; transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .26s; overflow-y: auto; }
+  body.side-open .side-menu { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+  body.side-open { overflow: hidden; }
+  .sm-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .sm-title { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted, #6b7280); }
+  .sm-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--hi); cursor: pointer; }
+  .sm-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .sm-links { display: flex; flex-direction: column; gap: 4px; }
+  .sm-links a { display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-radius: 12px; color: var(--hi); text-decoration: none; }
+  .sm-links a svg, .sm-theme > svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  :root[data-theme="dark"] .sm-links a svg, :root[data-theme="dark"] .sm-theme > svg { stroke: var(--accent); }
+  .sm-links a span { display: flex; flex-direction: column; gap: 2px; }
+  .sm-links a b { font-size: 15px; font-weight: 650; }
+  .sm-links a small { font-size: 12px; color: var(--muted, #6b7280); }
+  .sm-links a.on { background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
+  :root[data-theme="dark"] .sm-links a.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .sm-theme { display: flex; align-items: center; gap: 12px; margin-top: auto; padding: 14px 10px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--hi); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; text-align: left; }
+  .sm-theme span { flex: 1; }
+  .sm-trk { position: relative; width: 42px; height: 24px; border-radius: 999px; background: color-mix(in srgb, var(--hi) 18%, transparent); transition: background .2s; flex: none; }
+  .sm-trk i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .sm-theme[aria-checked="true"] .sm-trk { background: var(--accent); }
+  .sm-theme[aria-checked="true"] .sm-trk i { transform: translateX(18px); }
+  @media (prefers-reduced-motion: reduce) { .side-menu, .side-scrim, .sm-trk, .sm-trk i { transition: none; } }
+
+  /* home: headline (two lines, 90% wide) → search → chips → market strip, top to bottom */
+  body.on-home .view-search { flex-direction: column; align-items: stretch; justify-content: center; }
+  .view-search .hero { width: 100%; max-width: none; }
+  .hero h1.hero-head, :root:not([data-theme="dark"]) .hero h1.hero-head { width: 90vw; max-width: none; margin: 0 0 18px calc(50% - 45vw); font-size: calc(90vw / 8.4); line-height: 1.08; white-space: nowrap; text-align: center; }
+  .hero-head em { display: block; }
+  .mkt.mkt-strip { position: static; flex: none; height: 40px; margin: 26px calc(-1 * var(--pad-x)) 0; }
+}
+/* v101: phones show the name beside the icon, like desktop (same Groww proportions); on stock pages the search box gives up the room */
+@media (max-width: 640px) {
+  .topbar .brand-text, body.on-home .topbar .brand-text, .topbar.has-cmp .brand-text { display: inline !important; }
+  .topbar .brand { font-size: 22px; }
+  .topbar .mini-search { min-width: 0; flex: 1 1 auto; }
+}
+/* v101: stock pages on phones — the search box is a round search button; tapping it opens it across the whole bar */
+@media (max-width: 640px) {
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:not(.hidden) { flex: 0 0 40px; width: 40px; margin-left: auto; }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:not(.hidden) input { height: 40px; padding: 0 0 0 40px; color: transparent; cursor: pointer; }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:not(.hidden) input::placeholder { color: transparent; }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search .mini-ico { left: 50%; transform: translate(-50%, -50%); width: 17px; height: 17px; }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within { position: absolute; left: var(--pad-x, 16px); right: var(--pad-x, 16px); top: 50%; transform: translateY(-50%); width: auto; z-index: 5; }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within input { padding: 0 14px 0 38px; color: var(--text); cursor: text; }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within input::placeholder { color: var(--muted); }
+  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within .mini-ico { left: 14px; transform: translateY(-50%); }
+  .topbar:has(#cmpBtn:not(.hidden)) .cmp-btn { margin-left: 8px; }
+}
