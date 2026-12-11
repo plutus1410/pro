@@ -533,3 +533,19 @@ body.on-home .site-nav.home-nav { gap: 34px; }
   .side-menu .cmp-btn .cmp-t { flex: 1; } .side-menu .cmp-btn .cmp-tl { display: inline; } .side-menu .cmp-btn .cmp-ts { display: none; }
   .side-menu .cmp-btn .cmp-tl { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 650; }
 }
+
+/* ======================================================================================================
+   v103 — navbar links: grey, turning black (white in dark mode) on hover; the page you are on stays black.
+   No underline on any page. Icons only on the home page; every other page shows the names, at every width.
+   ====================================================================================================== */
+.site-nav a::after, body.on-home .home-nav a::after { display: none !important; }
+.site-nav a, body.on-home .home-nav a { color: var(--muted); transition: color .15s ease; }
+.site-nav a:hover, .site-nav a:focus-visible, .site-nav a.on { color: var(--hi); }
+.site-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+body:not(.on-home) .site-nav svg { display: none !important; }
+@media (max-width: 1180px) and (min-width: 641px) {
+  body:not(.on-home) .site-nav { gap: 20px; }
+  body:not(.on-home) .site-nav a { width: auto; height: 40px; padding: 0 2px; }
+  body:not(.on-home) .site-nav span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .site-nav a { transition: none; } }
