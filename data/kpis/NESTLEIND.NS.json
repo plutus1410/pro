@@ -1,0 +1,104 @@
+{
+ "symbol": "NESTLEIND.NS",
+ "bundle": "85ae1e0dfaa56c8ea2e8",
+ "made": "2026-12-11T20:24:42.004Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Total workforce",
+   "value": "19000",
+   "unit": "strong workforce",
+   "period": "FY 2025-26",
+   "segment": "",
+   "change": "",
+   "quote": "equipping its 19,000+ strong workforce with the digital",
+   "source": 9,
+   "doc": "Annual report · year ended 31 March 2026",
+   "page": 226
+  },
+  {
+   "name": "Retail outlets",
+   "value": "5.3",
+   "unit": "million retail outlets",
+   "period": "2024",
+   "segment": "",
+   "change": "",
+   "quote": "5.3 million retail outlets in 2024",
+   "source": 7,
+   "doc": "Investor presentation · Feb 2025",
+   "page": 9
+  },
+  {
+   "name": "Mobile users",
+   "value": "1.1",
+   "unit": "billion",
+   "period": "2024",
+   "segment": "",
+   "change": "",
+   "quote": "1.1 billion Mobile users",
+   "source": 7,
+   "doc": "Investor presentation · Feb 2025",
+   "page": 9
+  },
+  {
+   "name": "Grocery shoppers",
+   "value": "25",
+   "unit": "million",
+   "period": "2024",
+   "segment": "",
+   "change": "",
+   "quote": "25 million grocery shoppers",
+   "source": 7,
+   "doc": "Investor presentation · Feb 2025",
+   "page": 9
+  },
+  {
+   "name": "NESCAFÉ annual consumption",
+   "value": "12",
+   "unit": "billion cups",
+   "period": "annual",
+   "segment": "NESCAFÉ",
+   "change": "",
+   "quote": "12 billion cups of NESCAFÉis what gets consumed in a year.",
+   "source": 11,
+   "doc": "Oct 2023 earnings call · Q2 FY2024",
+   "page": 20
+  },
+  {
+   "name": "Noodles annual serves",
+   "value": "5",
+   "unit": "billion serves",
+   "period": "annual",
+   "segment": "Noodles",
+   "change": "",
+   "quote": "5 billion serves of noodles.",
+   "source": 11,
+   "doc": "Oct 2023 earnings call · Q2 FY2024",
+   "page": 20
+  },
+  {
+   "name": "KITKAT annual production",
+   "value": "3.3",
+   "unit": "billion fingers",
+   "period": "annual",
+   "segment": "KITKAT",
+   "change": "",
+   "quote": "3.3 billion fingers of KITKAT .",
+   "source": 11,
+   "doc": "Oct 2023 earnings call · Q2 FY2024",
+   "page": 20
+  },
+  {
+   "name": "Household coverage",
+   "value": "200",
+   "unit": "million households",
+   "period": "as of 2023/2024",
+   "segment": "",
+   "change": "",
+   "quote": "Nestlé covers almost 200 million households as of now.",
+   "source": 11,
+   "doc": "Oct 2023 earnings call · Q2 FY2024",
+   "page": 20
+  }
+ ]
+}
