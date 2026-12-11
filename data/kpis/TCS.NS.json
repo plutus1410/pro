@@ -1,0 +1,80 @@
+{
+ "symbol": "TCS.NS",
+ "bundle": "ce524bf7e459fcbec348",
+ "made": "2026-12-11T16:17:44.386Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Annualized AI revenue",
+   "value": "1.8",
+   "unit": "billion US$",
+   "period": "Q3 FY2026",
+   "segment": "AI services",
+   "change": "growing at 17.3% QoQ in constant currency",
+   "quote": "Our AI services now generate US$1.8 billion in annualized revenue",
+   "source": 2,
+   "doc": "Jan 2026 earnings call · Q3 FY2026",
+   "page": 4
+  },
+  {
+   "name": "Total TCV",
+   "value": "9.3",
+   "unit": "billion US$",
+   "period": "Q3 FY2026",
+   "segment": "",
+   "change": "",
+   "quote": "We achieved an overall TCV of US$9.3 billion.",
+   "source": 2,
+   "doc": "Jan 2026 earnings call · Q3 FY2026",
+   "page": 4
+  },
+  {
+   "name": "Built-up area",
+   "value": "41.02",
+   "unit": "Million sq.ft.",
+   "period": "FY 2026",
+   "segment": "",
+   "change": "increased YoY from 40.6 Million sq.ft. in FY 2025",
+   "quote": "The total built-up area occupied by the Company has increased YoY from 40.6 Million sq.ft. in FY 2025 to 41.02 Million sq.ft. in FY 2026.",
+   "source": 3,
+   "doc": "Annual report · year ended 31 March 2026",
+   "page": 138
+  },
+  {
+   "name": "Green certified area",
+   "value": "79.4",
+   "unit": "%",
+   "period": "FY 2026",
+   "segment": "",
+   "change": "",
+   "quote": "The green certified area in India is 79.4% of the total built-up area.",
+   "source": 3,
+   "doc": "Annual report · year ended 31 March 2026",
+   "page": 138
+  },
+  {
+   "name": "Quarterly TCV",
+   "value": "9.5",
+   "unit": "billion US$",
+   "period": "Q1 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "We had a very strong TCV of US$9.5 billion in Q1.",
+   "source": 7,
+   "doc": "Jul 2026 earnings call · Q1 FY2027",
+   "page": 24
+  },
+  {
+   "name": "Global headcount",
+   "value": "584519",
+   "unit": "employees",
+   "period": "March 2026",
+   "segment": "",
+   "change": "",
+   "quote": "At the end of March 2026, our global headcount stood at 584,519",
+   "source": 13,
+   "doc": "Apr 2026 earnings call · Q4 FY2026",
+   "page": 13
+  }
+ ]
+}
