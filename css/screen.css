@@ -519,15 +519,17 @@ body.on-home .site-nav.home-nav { gap: 34px; }
   .topbar .brand { font-size: 22px; }
   .topbar .mini-search { min-width: 0; flex: 1 1 auto; }
 }
-/* v101: stock pages on phones — the search box is a round search button; tapping it opens it across the whole bar */
+
+/* v102: phones — the search box and the "Compare with industry median" switch sit at the top of the side menu */
 @media (max-width: 640px) {
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:not(.hidden) { flex: 0 0 40px; width: 40px; margin-left: auto; }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:not(.hidden) input { height: 40px; padding: 0 0 0 40px; color: transparent; cursor: pointer; }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:not(.hidden) input::placeholder { color: transparent; }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search .mini-ico { left: 50%; transform: translate(-50%, -50%); width: 17px; height: 17px; }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within { position: absolute; left: var(--pad-x, 16px); right: var(--pad-x, 16px); top: 50%; transform: translateY(-50%); width: auto; z-index: 5; }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within input { padding: 0 14px 0 38px; color: var(--text); cursor: text; }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within input::placeholder { color: var(--muted); }
-  .topbar:has(#cmpBtn:not(.hidden)) .mini-search:focus-within .mini-ico { left: 14px; transform: translateY(-50%); }
-  .topbar:has(#cmpBtn:not(.hidden)) .cmp-btn { margin-left: 8px; }
+  .sm-slot:empty, .sm-slot:has(> .hidden) { display: none; }
+  .sm-slot { padding: 4px 2px 10px; }
+  #smCmpSlot { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .side-menu .mini-search { position: relative; max-width: none; width: 100%; margin: 0; flex: none; }
+  .side-menu .mini-search input { width: 100%; height: 44px; padding: 0 14px 0 38px; font-size: 16px; color: var(--text); }
+  .side-menu .mini-search .mini-ico { left: 14px; top: 22px; z-index: 1; }
+  .side-menu .mini-search .suggest { position: static; margin-top: 6px; max-height: 50vh; overflow-y: auto; width: 100%; left: auto; right: auto; }
+  .side-menu .cmp-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: auto; margin: 0; padding: 12px 10px; border: 0; border-radius: 12px; background: none; color: var(--hi); font: inherit; font-size: 15px; font-weight: 650; text-align: left; }
+  .side-menu .cmp-btn .cmp-t { flex: 1; } .side-menu .cmp-btn .cmp-tl { display: inline; } .side-menu .cmp-btn .cmp-ts { display: none; }
+  .side-menu .cmp-btn .cmp-tl { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 650; }
 }
