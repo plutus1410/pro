@@ -1465,9 +1465,10 @@
      Read from the documents Ask Plutus prepares (latest investor presentation, con calls, annual report). The browser picks
      the passages densest with numbers and KPI words; the Worker's /kpis picks the metrics and keeps a figure only when it
      appears word for word in the passage it cites. One result per company and document set, cached by the Worker. */
-  const BM_KEY = 'plutus.bm.v1:';
+  const BM_KEY = 'plutus.bm.v2:'; // v95: v2 drops copies saved before the metrics were kept for good
   const BM_WORDS = /\b(arpu|subscribers?|customers?|users?|mau|dau|transacting|orders?|order book|order inflow|book[- ]to[- ]bill|tcv|deal wins?|headcount|employees|attrition|utili[sz]ation|volumes?|tonnes?|mt\b|mtpa|units?|realisation|realization|capacity|plants?|stores?|outlets|footfall|sq\.? ?ft|area|same[- ]store|sssg|gmv|gov|take rate|aum|loan book|advances|deposits|casa|nim|gnpa|nnpa|branches|disbursements?|collection efficiency|traffic|data usage|per user|per month|market share|fleet|passengers|load factor|occupancy|revpar|arr|footprint|towers?|homes?|connections|distribution reach|outlets?)\b/i;
   const BM_NUMS = /\d[\d,]*(?:\.\d+)?\s*(?:%|crore|cr\b|mn\b|million|lakh|bn|billion|k\b|mt\b|units|stores|sq)/gi;
+  async function shaHex(t) { try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
   function bmExcerpts(rep) {
     const docRank = (c) => (c.doc_type === 'presentation' ? 3 : c.doc_type === 'conference_call' ? 2 : 1) - (Number(c.document_rank) > 1 ? 0.5 : 0);
     const scored = rep.chunks.map((c, i) => {
@@ -1500,6 +1501,19 @@
     const bundle = rep.bundle_id || rep.prepared_at || '';
     let data = null;
     try { const x = JSON.parse(localStorage.getItem(BM_KEY + m.symbol)); if (x && x.b === bundle && Date.now() - x.t < 14 * 864e5) data = x.d; } catch (e) { /* ignore */ }
+    // v95: the saved set for this company (data/kpis/<SYMBOL>.json) — the same for every visitor until the documents change
+    if (!data) {
+      const ex0 = bmExcerpts(rep);
+      const bkey = bundle || (ex0.length ? await shaHex(JSON.stringify(ex0.map(({ doc, page, text }) => ({ doc, page, text })))) : '');
+      const name = encodeURIComponent(m.symbol.replace(/[^A-Za-z0-9._-]/g, '_'));
+      const kbase = String(CFG.KPIS_PATH || 'data/kpis/').replace(/\/?$/, '/');
+      const kraw = CFG.REPORTS_RAW ? String(CFG.REPORTS_RAW).replace(/reports\/?$/, 'kpis/') : '';
+      for (const u of [kbase + name + '.json?t=' + Math.floor(Date.now() / 60000), kraw ? kraw + name + '.json?t=' + Date.now() : '']) {
+        if (!u || data) continue;
+        try { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (j && j.bundle === bkey && Array.isArray(j.metrics)) data = { metrics: j.metrics, docs: ex0.map((e) => e.doc) }; } } catch (e) { /* not saved yet */ }
+      }
+      if (data) try { localStorage.setItem(BM_KEY + m.symbol, JSON.stringify({ t: Date.now(), b: bundle, d: data })); } catch (e) { /* quota */ }
+    }
     if (!data && workerBase()) {
       const ex = bmExcerpts(rep);
       if (ex.length >= 2) {
