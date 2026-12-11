@@ -66,7 +66,7 @@
         <button type="button" class="pwa-close" data-close aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-        <div class="pwa-orb pwa-coin" aria-hidden="true"><svg class="pwa-coin-svg pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="url(#plCoinG)"/><path class="pl-spark" d="M50,24 C51.82,44.8 55.2,48.18 76,50 C55.2,51.82 51.82,55.2 50,76 C48.18,55.2 44.8,51.82 24,50 C44.8,48.18 48.18,44.8 50,24Z" transform="translate(50 50) scale(1.15) translate(-50 -50)"/></svg></div>
+        <div class="pwa-orb pwa-coin" aria-hidden="true"><svg class="pwa-coin-svg pl-coin" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="pl-dbg" cx="50" cy="50" r="46"/><path class="pl-d1" d="M16 67A34 34 0 0 1 84 67Z"/><path class="pl-d2" d="M38 67A23 23 0 0 1 84 67Z"/><path class="pl-d3" d="M60 67A12 12 0 0 1 84 67Z"/></svg></div>
         <p class="pwa-eyebrow">Install app</p>
         <h2 id="pwaTitle">Keep PLUTUS<br />one tap away</h2>
         <p class="pwa-desc" id="pwaDesc">Add PLUTUS to your device and open it like any other app — straight from your home screen, in its own full-screen window.</p>
