@@ -29,6 +29,7 @@
   const CLIP_LEAD_S = 0.25;         // v70: was 1.2 s (room for a Bluetooth headset to switch to the mic); a quarter second is enough and feels instant
   const FILLERS = 3;                // filler-<Voice>-<lang>-1..3.m4a: "let me check the report" while search_report runs
   const FILLER_AFTER_MS = 700;      // a search that answers sooner than this needs no filler
+  const BARGE = { minLevel: 0.03, ratio: 3, ms: 180 }; // v92: a clear voice for 0.18 s stops the welcome
   const CLIP_WAIT_MS = 4000, INTRO_WAIT_MS = 15000, INTRO_MAX_MS = 30000;
   const THINK_AFTER_MS = 500, THINK_MAX_MS = 60000, TOOL_STALL_MS = 1800, NO_ANSWER_MS = 7000, SLOW_AFTER_MS = 2500;
   const PING_SECONDS = 15, IDLE_SECONDS = 45, WRAP_UP_SECONDS = 20;
@@ -299,17 +300,31 @@ registerProcessor("pcm-tap", PcmTap);`;
       if (o.onMetric) o.onMetric({ nudged: afterTool ? 'after-tool' : 'no-answer', afterMs: now - askEnd });
       proto.send({ realtimeInput: { text: 'Go ahead and answer now.' } });
     }
+    let micStarting = false;
     async function startMic() {
-      if (micOn || ending || !ctx || !stream) return;
+      if (micOn || micStarting || ending || !ctx || !stream) return;
+      micStarting = true; // v92: it's now called early, so two calls must not open two taps
       tapSource = ctx.createMediaStreamSource(stream);
       silent = ctx.createGain(); silent.gain.value = 0; silent.connect(ctx.destination);
       const gate = new NoiseGate(), gateOn = !grant || grant.noise_gate !== false;
+      let bargeMs = 0; const early = [];
+      const pcmMsg = (f32) => JSON.stringify({ realtimeInput: { audio: { data: int16ToBase64(floatTo16kPcm(f32, ctx.sampleRate)), mimeType: `audio/pcm;rate=${IN_RATE}` } } });
       const onChunk = (f32) => {
-        if (muted || !ws || ws.readyState !== 1) return;
-        const level = rms(f32), voice = gate.process(level, (f32.length / ctx.sampleRate) * 1000);
+        if (muted) return;
+        const ms = (f32.length / ctx.sampleRate) * 1000, level = rms(f32), voice = gate.process(level, ms);
         o.onLevel(voice ? level : 0);
+        // v92: talking over the welcome stops it at once. The welcome is a recording the browser plays (not the AI), so the
+        // AI can't hear it to stop; this listens for a clear voice (louder than any echo left after echo cancellation).
+        if (introPlaying) {
+          if (level > Math.max(BARGE.minLevel, (gate.floor || 0) * BARGE.ratio)) { bargeMs += ms; if (bargeMs >= BARGE.ms) stopIntro(); }
+          else bargeMs = Math.max(0, bargeMs - ms / 2);
+        }
         if (voice) { touch(); if (!playing.size && state !== 'speaking') { voiced = true; lastVoice = Date.now(); if (state === 'thinking') set('listening'); } }
-        ws.send(JSON.stringify({ realtimeInput: { audio: { data: int16ToBase64(floatTo16kPcm(voice || !gateOn ? f32 : new Float32Array(f32.length), ctx.sampleRate)), mimeType: `audio/pcm;rate=${IN_RATE}` } } }));
+        const chunk = voice || !gateOn ? f32 : new Float32Array(f32.length);
+        // v92: the mic opens while the welcome plays; until the line is ready, speech is kept (up to 8 s) and sent first
+        if (!ws || ws.readyState !== 1 || !ready) { if (voice || early.length) { early.push(chunk); if (early.length * ms > 8000) early.shift(); } return; }
+        while (early.length) ws.send(pcmMsg(early.shift()));
+        ws.send(pcmMsg(chunk));
       };
       try {
         const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
@@ -320,7 +335,7 @@ registerProcessor("pcm-tap", PcmTap);`;
         tapNode.onaudioprocess = (ev) => onChunk(new Float32Array(ev.inputBuffer.getChannelData(0)));
       }
       tapSource.connect(tapNode); tapNode.connect(silent);
-      micOn = true; touch(); set('listening');
+      micStarting = false; micOn = true; touch(); if (introDone && !playing.size) set('listening'); // v92: during the welcome the state stays 'intro'
       thinkTimer = setInterval(() => {
         const now = Date.now();
         if (state === 'listening' && voiced && !playing.size && now - lastVoice > THINK_AFTER_MS) { voiced = false; thinkSince = now; askEnd = lastVoice; firstTool = 0; toolCount = 0; nudged = false; set('thinking'); }
@@ -359,7 +374,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       if (!clipBytes.has(name)) clipBytes.set(name, (async () => {
         const get = async (u) => { try { const r = await fetch(u); return r.ok ? await r.arrayBuffer() : null; } catch (e) { return null; } };
         let b = await get(o.introBase + name);
-        if (!b && o.clipUrl) b = await get(`${o.clipUrl}?name=${encodeURIComponent(name.replace(/\.m4a$/, ''))}`);
+        if (!b && o.clipUrl) b = await get(`${o.clipUrl}?name=${encodeURIComponent(name.replace(/\.m4a$/, ''))}&v=3`); // v93: &v=3 skips the browser's copy of older welcomes
         if (b && b.byteLength > 1000) clipReady.add(name); else { clipBytes.delete(name); return null; }   // try again next time
         return b;
       })());
@@ -410,6 +425,14 @@ registerProcessor("pcm-tap", PcmTap);`;
       if (o.onMetric) o.onMetric({ searchMs: Date.now() - t0, query, source, found: r && r.passages ? r.passages.length : r && r.questions ? r.questions.length : 0 });
       return r;
     }
+    // v92: the welcome recording can be stopped by the visitor's voice (see onChunk) or by "skip"
+    let introPlaying = false;
+    function stopIntro() {
+      if (!introPlaying) return;
+      introPlaying = false;
+      interrupt();
+      if (o.onMetric) o.onMetric({ introStoppedByVoice: true });
+    }
     function startClip(lang, voice, after, pace) {
       const run = { cancelled: false, seconds: 0 };
       run.started = (async () => {
@@ -421,6 +444,8 @@ registerProcessor("pcm-tap", PcmTap);`;
           const p = await playBytes(bytes, CLIP_RATE[pace] || 1, CLIP_LEAD_S);
           if (!p) return false;
           run.seconds = p.seconds;
+          introPlaying = true;
+          const prev = p.src.onended; p.src.onended = (e) => { introPlaying = false; if (prev) prev.call(p.src, e); };
           setTimeout(() => { if (!ending && playing.has(p.src)) set('intro'); }, Math.max(0, (p.at - ctx.currentTime) * 1000));
           return true;
         } catch (e) { return false; }
@@ -519,6 +544,7 @@ registerProcessor("pcm-tap", PcmTap);`;
         await resumed;
         if (stale()) { try { mic.getTracks().forEach((t) => t.stop()); } catch (e) { /* done */ } granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); return; }
         stream = mic;
+        startMic(); // v92: listen from the start, so talking during the welcome stops it
         grant = await granting;
         if (stale()) { endSession(); return; }
         curLang = lang; curVoice = grant.voice || style.voice || 'Charon';
@@ -534,6 +560,7 @@ registerProcessor("pcm-tap", PcmTap);`;
         if (!played) await playIntro(lang);
         if (stale()) return;
         introDone = true; maybeOpenMic(); touch();
+        if (micOn && !playing.size && state !== 'speaking' && state !== 'thinking') set('listening');
         idleTimer = setInterval(() => { if (!muted && Date.now() - lastActive > IDLE_SECONDS * 1000) end('idle'); }, 2000);
         const max = (Number(grant.max_seconds) || 480) * 1000;
         wrapTimer = setTimeout(() => proto && proto.send({ realtimeInput: { text: 'The conversation is about to end. Say a short goodbye in one sentence.' } }), Math.max(0, max - WRAP_UP_SECONDS * 1000));
@@ -549,7 +576,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       start, preload, warm,
       stop: () => end('stopped'),
       nudge: (text) => { if (ws && ws.readyState === 1 && ready && !ending && text) ws.send(JSON.stringify({ realtimeInput: { text: String(text).slice(0, 300) } })); },
-      skipIntro: () => { try { if (introWake) introWake(); if (introStop) introStop(); interrupt(); } catch (e) { /* done */ } },
+      skipIntro: () => { try { introPlaying = false; if (introWake) introWake(); if (introStop) introStop(); interrupt(); } catch (e) { /* done */ } },
       setMuted: (m) => { muted = !!m; if (!muted) touch(); if (muted && ws && ws.readyState === 1) ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); },
       get muted() { return muted; },
       get state() { return state; }
