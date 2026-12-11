@@ -11,7 +11,7 @@
     requestAnimationFrame(() => document.body.classList.add('side-open'));
     btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-label', 'Close menu');
     syncTheme(); mark();
-    setTimeout(() => { const a = menu.querySelector('.sm-links a'); if (a) a.focus({ preventScroll: true }); }, 60);
+    setTimeout(() => { const a = menu.querySelector('.sm-links a'); if (a) a.focus({ preventScroll: true }); }, 60); // (search is not auto-focused: that would pop up the phone keyboard)
   }
   function shut(restore) {
     if (!document.body.classList.contains('side-open')) return;
@@ -29,7 +29,25 @@
   window.addEventListener('hashchange', () => { shut(false); mark(); });
   // closes by itself if the screen gets wider than a phone (rotation, resized window)
   const mq = window.matchMedia('(max-width: 640px)');
-  (mq.addEventListener ? mq.addEventListener('change', () => { if (!mq.matches) shut(false); fit(); }) : mq.addListener(() => { if (!mq.matches) shut(false); fit(); }));
+  const onMq = () => { if (!mq.matches) shut(false); if (typeof place === 'function') place(); fit(); };
+  (mq.addEventListener ? mq.addEventListener('change', () => onMq()) : mq.addListener(() => onMq()));
+
+  // v102: on phones the search box and the "Compare with industry median" switch live in the menu, not the top bar.
+  // The real elements are moved (not copied), so everything app.js wired up to them keeps working.
+  const MOVE = [['#miniSearchWrap', '#smSearchSlot'], ['#cmpBtn', '#smCmpSlot']].map(([el, slot]) => {
+    const e = $(el), sl = $(slot); if (!e || !sl) return null;
+    const mark = document.createComment(' v102: ' + el + ' sits here on wider screens '); e.parentNode.insertBefore(mark, e);
+    return { e, sl, mark };
+  }).filter(Boolean);
+  function place() {
+    MOVE.forEach(({ e, sl, mark }) => {
+      if (mq.matches) { if (e.parentNode !== sl) sl.appendChild(e); }
+      else if (e.previousSibling !== mark) mark.parentNode.insertBefore(e, mark.nextSibling);
+    });
+  }
+  place();
+  // picking a company from the menu's search closes the menu (the page changes); so does pressing Enter
+  const ms = $('#miniSearch'); if (ms) ms.addEventListener('keydown', (e) => { if (e.key === 'Enter') setTimeout(() => shut(false), 0); });
 
   // the light / dark switch reuses the top bar's own button, so the saved choice and the animation stay the same
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
