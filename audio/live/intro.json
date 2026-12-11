@@ -1,9 +1,9 @@
 {
   "en": [
-    "Hi, I'm Plutus. What would you like to know about this company?"
+    "Hi, how can I help?"
   ],
   "hi": [
-    "नमस्ते, मैं प्लूटस हूँ। इस कंपनी के बारे में आप क्या जानना चाहेंगे?"
+    "नमस्ते, मैं कैसे मदद करूँ?"
   ],
   "filler_en": [
     "Let me check the report.",
@@ -16,15 +16,15 @@
     "एक पल, दस्तावेज़ों में ढूंढता हूँ।"
   ],
   "screen_en": [
-    "Hi, I'm Plutus. Tell me what kind of companies you're looking for, and I'll build the screen."
+    "Hi, how can I help?"
   ],
   "screen_hi": [
-    "नमस्ते, मैं प्लूटस हूँ। बताइए किस तरह की कंपनियाँ ढूंढनी हैं, मैं स्क्रीन बना दूँगा।"
+    "नमस्ते, मैं कैसे मदद करूँ?"
   ],
   "stress_en": [
-    "Hi, I'm Plutus. Ask me anything about your portfolio's stress test, or try a what-if."
+    "Hi, how can I help?"
   ],
   "stress_hi": [
-    "नमस्ते, मैं प्लूटस हूँ। अपने पोर्टफोलियो के स्ट्रेस टेस्ट के बारे में कुछ भी पूछिए, या कोई 'क्या होगा अगर' आज़माइए।"
+    "नमस्ते, मैं कैसे मदद करूँ?"
   ]
 }
