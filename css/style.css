@@ -1280,3 +1280,12 @@ body.on-home .foot p + p { margin-top: 2px; }
 .hb-orb.pl-coin { width: .5em; height: .5em; border: 0; border-radius: 0; box-shadow: none; background: none; }
 .hb-orb.pl-coin::after { content: none; }
 :root[data-theme="dark"] .hb-orb.pl-coin, :root[data-theme="dark"] .brand-orb.pl-coin { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--coin-a) 45%, transparent)); }
+
+/* ======================================================================================================
+   v96 — the Dome logo ("Layers"): the outer dome is what everyone sees (the price), the middle one the numbers
+   underneath, the bright core the full story. Light mode = ink & gold, dark mode = royal blue.
+   ====================================================================================================== */
+:root { --dome-bg: #15213B; --dome-1: #B07A14; --dome-2: #E9C77A; --dome-3: #FBF9F4; }
+:root[data-theme="dark"] { --dome-bg: #2447C4; --dome-1: #0F1F66; --dome-2: #9DB8FF; --dome-3: #FFFFFF; }
+.pl-coin .pl-dbg { fill: var(--dome-bg); } .pl-coin .pl-d1 { fill: var(--dome-1); } .pl-coin .pl-d2 { fill: var(--dome-2); } .pl-coin .pl-d3 { fill: var(--dome-3); }
+:root[data-theme="dark"] .hb-orb.pl-coin, :root[data-theme="dark"] .brand-orb.pl-coin { filter: none; }
