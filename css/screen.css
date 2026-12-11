@@ -459,3 +459,7 @@ body.on-home .site-nav.home-nav { gap: 34px; }
 .topbar .brand { font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-transform: none; gap: .25em; }
 .topbar .brand-orb.pl-coin { width: 1.3em; height: 1.3em; }
 @media (max-width: 1180px) and (min-width: 641px) { .topbar .brand { font-size: 19px; } }
+/* v99: bigger navbar logo (same Groww proportions, everything scales with the font size) */
+.topbar .brand { font-size: 26px; }
+@media (max-width: 1180px) and (min-width: 641px) { .topbar .brand { font-size: 24px; } }
+@media (max-width: 640px) { .topbar .brand { font-size: 24px; } }
