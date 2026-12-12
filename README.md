@@ -13,7 +13,35 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
-### What changed in v108 — Google sign-in and visitor tracking
+### What changed in v109 — visitor tracking without sign-in
+- **The Google sign-in from v108 is gone.** No sign-in screen, no account menu, no avatar; the site opens straight away as before v108. The Worker no longer asks for a session anywhere.
+- **Visitors are counted anonymously instead.**
+  - The first time a browser opens PLUTUS it makes a random visitor ID (kept in that browser).
+  - **Page views** go to the Worker (`POST /t`) in small batches with that ID: home, company pages, Screener, Stress test and Compare.
+  - **Actions** go the same way:
+    - a screen run, with its query;
+    - a stress test run (number of holdings only);
+    - Ask Plutus by voice or typing (the page only, not the question).
+  - The Worker adds the country, city and device type from the connection.
+  - **No name, email or IP address is kept.**
+- **Visitor dashboard: `admin.html`** (open `https://plutus1410.github.io/pro/admin.html`; it isn't linked from the site).
+  - It asks once for the admin key, keeps it in that browser, and "Lock" removes it.
+  - It shows:
+    - visitors, new visitors and visits;
+    - visitors per day;
+    - countries, cities and devices;
+    - what visitors use; the most opened companies; the screens run;
+    - every visitor by random ID (searchable, with Download CSV) and the latest activity.
+- The navbar is back to the v107 layout. The ☰ side menu is on phones only, with no account block.
+- New file `js/track.js`. Removed: `js/auth.js`, `css/auth.css`. Assets `?v=142`, cache `plutus-v142`.
+
+#### Setup (5 minutes, one time)
+1. **Database:** in Cloudflare → Storage & Databases → D1 → **Create**, named `plutus`. Then go to Worker → Settings → Bindings → Add → **D1 database**, with variable name **`DB`**. The tables make themselves on the first visit.
+2. **Dashboard key:** in Worker → Settings → Variables and Secrets, add **`ADMIN_KEY`** as a **Secret**: a long random string of at least 12 characters (e.g. 30+ from a password manager). It is the password for `admin.html`. Never put it in the repo.
+3. **Deploy** `worker/worker.js` and push the site.
+- **Clean-up:** if you already added v108's `GOOGLE_CLIENT_ID`, `SESSION_SECRET` or `ADMIN_EMAILS`, you can delete them; they're no longer used.
+
+### What changed in v108 — Google sign-in and visitor tracking (replaced in v109: no sign-in)
 - **Sign-in required for everything.** Visitors see a "Sign in to continue" screen with Google's "Continue with Google" button. After they sign in, the Worker checks Google's token (signature, client ID, issuer, expiry, verified email) and returns a 30-day PLUTUS session, which the browser sends with every Worker call.
   - The AI endpoints (Ask Plutus, report answers, business metrics, speech, voice) refuse any call without a session.
   - The data proxy refuses browser calls without a session but still serves the GitHub Actions jobs, which send no `Origin`.
