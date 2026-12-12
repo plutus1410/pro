@@ -13,6 +13,33 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v107 — Ask Plutus knows the Monte Carlo section
+- Checked Ask Plutus on the Screener and the Stress test (desktop and phone, voice and typed): all tools work.
+- Stress test: Ask Plutus can now point at the new Monte Carlo section (`mc` added to the Worker's list of sections) and reads which Monte Carlo settings are chosen, along with its eight numbers. **Redeploy the Worker.**
+- Assets `?v=140`, cache `plutus-v140`.
+
+### What changed in v106 — Show more centred
+- Screener: "Show more →" / "Show less ←" sits in the centre under the cards.
+- Assets `?v=139`, cache `plutus-v139`.
+
+### What changed in v105 — voice fixed, Monte Carlo back, shorter Screener card list
+- **Ask Plutus voice fixed.** Google shut down the voice model it used (`gemini-3.1-flash-live-preview`, retired from 17 Nov 2026). The Worker now uses **`gemini-3.8-live`**:
+  - every tool is marked `BLOCKING`, because 3.8 Live no longer waits for a tool's answer by default and would talk over it;
+  - no thinking setting is sent, because 3.8 Live rejects one;
+  - an old `LIVE_MODEL` secret that names a retired model is ignored;
+  - the welcome clip ("Hi, how can I help?") is now recorded with `gemini-3.8-flash-tts`, falling back to `gemini-3.8-flash-lite-tts` and then `gemini-2.5-flash-preview-tts`, because `gemini-3.1-flash-tts-preview` was retired too.
+  - The voice is still Charon. **Redeploy the Worker.**
+- **Stress test: Monte Carlo simulation**, a new dashboard section after "Downside risk":
+  - **What it simulates:** 5,000 possible futures of today's portfolio over 3 months, 1 year or 3 years.
+  - **How futures are made:** "Real history" pastes together 10-day stretches of the portfolio's own past since 2004; "Fat tails" draws Student-t days at the volatility of the last 3 years.
+  - **Growth:** "With past growth" keeps the past average gain; "No growth" removes it, leaving only the ups and downs.
+  - **Eight numbers:** middle outcome; bad case and good case (1 in 20); average of the worst 5%; chance of ending lower; chance of ending past your loss limit; chance of falling past the limit at any point along the way; deepest fall on the way.
+  - **Two charts:** a band chart of the portfolio's value over time, with your limit line, and a histogram of where the futures end.
+  - **Stable:** the random numbers start from the portfolio itself, so the same portfolio always gives the same result.
+  - New engine function `mcPaths` in `js/stress-engine.js`.
+- **Screener:** only the first 4 ready-made screens show; "Show more →" opens the rest and "Show less ←" closes them again.
+- Assets `?v=138`, cache `plutus-v138`.
+
 ### What changed in v104 — navbar hover on home, bigger links, distinct section tabs
 - Home page: Screener, Stress test and Compare now turn black on hover (a more specific home rule was blocking it).
 - Navbar links are a little bigger (11px → 12.5px).
@@ -277,7 +304,7 @@ The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (
 - **Recordings (optional, faster start):** `scripts/live_clips.py` + Actions workflow **live-clips** make `audio/live/intro-Kore-en.m4a` / `intro-Kore-hi.m4a` and three "let me check the report" fillers per language with Gemini TTS (8 small files; one run on the free quota). Until they exist, the guide says the welcome itself (a few seconds slower).
 - **Setup (once):**
   1. Cloudflare → Worker → Settings → Variables: add secret **`GEMINI_API_KEY`** (from Google AI Studio; optional `GEMINI_API_KEY_2`…`_5` for more free quota). Keys live only in Cloudflare secrets, never in the repo.
-  2. Optional: `LIVE_MODEL` (default `gemini-3.1-flash-live-preview`), `LIVE_HOURLY`, `LIVE_DAILY`, `LIVE_CONCURRENT`, `LIVE_MAX_SECONDS`, `LIVE_ENABLED=0` to switch it off.
+  2. Optional: `LIVE_MODEL` (default `gemini-3.8-live`; a retired model name here is ignored), `LIVE_HOURLY`, `LIVE_DAILY`, `LIVE_CONCURRENT`, `LIVE_MAX_SECONDS`, `LIVE_ENABLED=0` to switch it off.
   3. **Redeploy `worker/worker.js`.** The button appears once `/caps` says `live: true`.
   4. Optional: GitHub → Settings → Secrets → Actions: `GEMINI_API_KEY`, then Actions → **live-clips** → Run workflow.
 - New files: `js/talk.js`, `tests/talk.test.js` (`node tests/talk.test.js`), `audio/live/intro.json`, `scripts/live_clips.py`, `.github/workflows/live-clips.yml`.
