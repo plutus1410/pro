@@ -560,3 +560,16 @@ body.on-home .home-nav a:hover, body.on-home .home-nav a:focus-visible, body.on-
 .sn-tab.on { font-weight: 650; }
 @media (max-width: 1180px) { .sn-tab { font-size: 13px; letter-spacing: 0; } }
 @media (max-width: 640px) { .sn-tab { font-size: 13px; letter-spacing: 0; } }
+
+/* v105: Screener — 4 ready-made screens first; "Show more →" opens the rest, "Show less ←" closes them */
+.sx-cards:not(.sx-all) .sx-card.sx-extra { display: none; }
+.sx-cards.sx-all .sx-card.sx-extra { animation: sxIn .25s ease both; }
+@keyframes sxIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sx-more { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 4px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.sx-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sx-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.sx-more span { transition: transform .15s ease; }
+.sx-more:hover span { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .sx-cards.sx-all .sx-card.sx-extra { animation: none; } .sx-more span { transition: none; } }
+/* v106: Show more → / Show less ← centred under the cards */
+.sx-more { display: flex; margin: 16px auto 4px; }

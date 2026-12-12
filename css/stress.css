@@ -744,3 +744,18 @@ body.st-bar-on .pv-fab { opacity: 0; visibility: hidden; pointer-events: none; t
   .st-ask-orb { width: 42px; height: 42px; }
 }
 @media (max-width: 640px) { .st-run-x { display: none; } .st-runbar .st-runbtn { padding: 0 18px; letter-spacing: .1em; } .st-runbar { gap: 8px; } }
+
+/* v105: Monte Carlo simulation */
+.mc-ctl { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.mc-ctl .sd-seg { margin-bottom: 10px; }
+#mcNums { transition: opacity .2s ease; min-height: 120px; }
+#mcNums.mc-busy { opacity: .45; }
+.mc-wait { grid-column: 1 / -1; margin: 0; padding: 30px 0; text-align: center; color: var(--muted); font-size: 13px; }
+.mc-charts .st-chart { height: 280px; }
+.st-key .k-mc90 { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.st-key .k-mc50 { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+.st-key .k-mcmid { width: 16px; height: 0; border-top: 2.5px solid var(--accent); border-radius: 0; }
+#sd-mc .st-key .k-line { border-top-color: var(--bad); }
+.mc-note { margin-top: 10px; }
+@media (max-width: 640px) { .mc-ctl { gap: 0 8px; } .mc-ctl .sd-seg button { padding: 6px 10px; font-size: 12px; } .mc-charts .st-chart { height: 240px; } }
+@media print { #mcNums.mc-busy { opacity: 1; } }
