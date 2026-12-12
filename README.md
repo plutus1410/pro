@@ -13,6 +13,42 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v108 — Google sign-in and visitor tracking
+- **Sign-in required for everything.** Visitors see a "Sign in to continue" screen with Google's "Continue with Google" button. After they sign in, the Worker checks Google's token (signature, client ID, issuer, expiry, verified email) and returns a 30-day PLUTUS session, which the browser sends with every Worker call.
+  - The AI endpoints (Ask Plutus, report answers, business metrics, speech, voice) refuse any call without a session.
+  - The data proxy refuses browser calls without a session but still serves the GitHub Actions jobs, which send no `Origin`.
+- **What is recorded**, in a Cloudflare D1 database:
+  - name, email and photo;
+  - city, country and device (from Cloudflare);
+  - pages opened: home, company pages, Screener, Stress test, Compare;
+  - screens run (with the query), stress tests run (number of holdings only), and Ask Plutus by voice or typing (the page only, not the question).
+  - The sign-in screen says all of this under "What Plutus records".
+- **Account menu:** the avatar in the top bar, or in the side menu on phones. It has Sign out, **Delete my data** (tap twice; removes every row), and **Visitor dashboard** for admins.
+- **Visitor dashboard (`admin.html`)**, for the emails in `ADMIN_EMAILS` only:
+  - totals; visitors per day;
+  - countries, cities and devices;
+  - what visitors use; the most opened companies; the screens run;
+  - every visitor (searchable, with **Download CSV**) and the latest activity.
+- **If the Worker can't be reached,** the site still opens (nothing is recorded) rather than locking everyone out.
+- New files: `js/auth.js`, `css/auth.css`, `admin.html`, `js/admin.js`, `css/admin.css`. Assets `?v=141`, cache `plutus-v141`.
+
+#### Setup (about 15 minutes, one time)
+1. **Google client ID.** In Google Cloud Console → APIs & Services:
+   - **OAuth consent screen:** set the app name to Plutus, add your support email, and set the user type to External. **Publish the app** so anyone can sign in; it only asks for name, email and photo, so no verification review is needed.
+   - **Credentials → Create credentials → OAuth client ID → Web application.**
+     - **Authorized JavaScript origins:** `https://plutus1410.github.io`
+     - No redirect URIs are needed.
+   - Copy the client ID (`….apps.googleusercontent.com`).
+2. **Database.** In Cloudflare → Storage & Databases → D1 → **Create**, named `plutus`. Then open your Worker → **Settings → Bindings → Add → D1 database**, with variable name **`DB`** and the `plutus` database. The tables are created by themselves on first sign-in.
+3. **Worker settings.** In Worker → Settings → Variables and Secrets:
+   - `GOOGLE_CLIENT_ID` = the client ID (it isn't secret; a plain variable is fine);
+   - `SESSION_SECRET` = a long random string, as a **Secret** (e.g. 40+ random characters from a password manager);
+   - `ADMIN_EMAILS` = your Google email (several can be separated by commas).
+4. **Deploy** the new `worker/worker.js`, push the site, then open the site and sign in. Your avatar's menu shows **Visitor dashboard**.
+- **To switch sign-in off again:** set `AUTH_REQUIRED` = `0` (or delete `GOOGLE_CLIENT_ID`). The site works as before.
+- **If you change `SESSION_SECRET`,** everyone has to sign in again.
+- **Keep secrets out of the repo:** `SESSION_SECRET` (like `GITHUB_TOKEN` and the API keys) lives only in Cloudflare secrets.
+
 ### What changed in v107 — Ask Plutus knows the Monte Carlo section
 - Checked Ask Plutus on the Screener and the Stress test (desktop and phone, voice and typed): all tools work.
 - Stress test: Ask Plutus can now point at the new Monte Carlo section (`mc` added to the Worker's list of sections) and reads which Monte Carlo settings are chosen, along with its eight numbers. **Redeploy the Worker.**

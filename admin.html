@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Visitors — Plutus</title>
+  <meta name="theme-color" content="#f6f3ec" />
+  <script>(function(){var t='light';try{t=sessionStorage.getItem('plutus.theme.v2')==='dark'?'dark':'light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('plutus.session.v1')||'null');var ok=s&&s.token&&s.exp*1000>Date.now();if(!ok)document.documentElement.classList.add('auth-locked');}catch(e){}})();</script>
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=141" />
+  <link rel="stylesheet" href="css/style.css?v=141" />
+  <link rel="stylesheet" href="css/auth.css?v=141" />
+  <link rel="stylesheet" href="css/admin.css?v=141" />
+</head>
+<body class="adm-page">
+  <!-- v108: the visitor dashboard. Only emails in the Worker's ADMIN_EMAILS get data; everyone else sees a short note. -->
+  <header class="adm-top">
+    <a class="adm-brand" href="./#/" aria-label="Back to Plutus"><svg class="pl-coin" viewBox="0 0 100 100" aria-hidden="true"><circle class="pl-dbg" cx="50" cy="50" r="46"/><path class="pl-d1" d="M16 67A34 34 0 0 1 84 67Z"/><path class="pl-d2" d="M38 67A23 23 0 0 1 84 67Z"/><path class="pl-d3" d="M60 67A12 12 0 0 1 84 67Z"/></svg><span>Plutus</span></a>
+    <h1>Visitors</h1>
+    <div class="adm-ctl">
+      <div class="adm-seg" role="group" aria-label="Period" id="admDays">
+        <button type="button" data-d="1">Today</button><button type="button" data-d="7">7 days</button><button type="button" data-d="30" class="on" aria-pressed="true">30 days</button><button type="button" data-d="90">90 days</button><button type="button" data-d="365">1 year</button>
+      </div>
+      <button type="button" class="adm-btn" id="admRefresh">Refresh</button>
+      <button type="button" class="adm-btn" id="admTheme" aria-label="Switch theme">Dark</button>
+    </div>
+  </header>
+  <main class="adm" id="adm" aria-live="polite"><p class="adm-msg">Loading…</p></main>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="js/config.js?v=141"></script>
+  <script src="js/auth.js?v=141"></script>
+  <script src="js/admin.js?v=141"></script>
+</body>
+</html>
