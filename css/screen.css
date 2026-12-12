@@ -505,7 +505,6 @@ body.on-home .site-nav.home-nav { gap: 34px; }
   .sm-theme[aria-checked="true"] .sm-trk { background: var(--accent); }
   .sm-theme[aria-checked="true"] .sm-trk i { transform: translateX(18px); }
   @media (prefers-reduced-motion: reduce) { .side-menu, .side-scrim, .sm-trk, .sm-trk i { transition: none; } }
-
   /* home: headline (two lines, 90% wide) → search → chips → market strip, top to bottom */
   body.on-home .view-search { flex-direction: column; align-items: stretch; justify-content: center; }
   .view-search .hero { width: 100%; max-width: none; }
