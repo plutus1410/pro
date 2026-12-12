@@ -612,6 +612,7 @@
     if (!st.list.length) { err('Add at least one holding first.'); return; }
     if (!st.editing) { st.editing = true; stage(); }
     const my = ++runSeq, res = $('#stRes'), btn = $('#stRun');
+    if (window.PlutusTrack) window.PlutusTrack('stress_run', `${st.list.length} holding${st.list.length > 1 ? 's' : ''}`); // v108: how many, not which or how much
     btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
     destroyCharts();
     res.innerHTML = `<div class="sx-load" role="status"><div class="sx-load-top"><div class="orbit sm"><span></span></div><div><b id="stStep">Loading market history…</b><span>Twenty years of daily prices for each holding, the market, sectors, the rupee and crude</span></div></div><div class="sx-skel" aria-hidden="true">${'<i></i>'.repeat(5)}</div></div>`;

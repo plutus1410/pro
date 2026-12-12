@@ -427,7 +427,7 @@
     q = String(q || '').trim(); st.q = q;
     const errEl = $('#sxErr');
     if (!q && !st.sec && !st.ind) { st.ast = null; renderRes(); return; }
-    try { st.ast = q ? parse(q) : { k: 'all', b: 1 }; errEl.classList.add('hidden'); } catch (e) {
+    try { st.ast = q ? parse(q) : { k: 'all', b: 1 }; errEl.classList.add('hidden'); if (window.PlutusTrack) window.PlutusTrack('screen_run', [q, st.sec, st.ind].filter(Boolean).join(' · ')); } catch (e) {
       errEl.innerHTML = `<b>Can’t read that query.</b> ${esc(e.message)}`; errEl.classList.remove('hidden'); return;
     }
     if (push && q) { const h = '#/screen/' + encodeURIComponent(q); if (location.hash !== h) history.replaceState(null, '', h); }

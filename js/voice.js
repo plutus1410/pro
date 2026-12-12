@@ -1104,6 +1104,7 @@
   async function ask(question, opts) {
     opts = opts || {};
     question = String(question || '').replace(/\s+/g, ' ').trim(); if (!question || S.busy) return;
+    if (window.PlutusTrack) window.PlutusTrack('ask_text', S.page === 'stock' ? (S.sym || 'stock') : (S.page || '')); // v108: where, not what was asked
     if (onPage()) return pageAsk(question);
     unlockAudio(); stopSpeaking(); abortListening();
     // which language? (see "language (v11)" above)
@@ -2361,6 +2362,7 @@
     if (L.on || (!S.sym && !onPage())) return;
     const t = talker(); if (!t) return;
     stopSpeaking(); abortListening(); unlockAudio();
+    if (window.PlutusTrack) window.PlutusTrack('ask_voice', S.page === 'stock' ? (S.sym || 'stock') : (S.page || ''));
     L.on = true; L.els.clear(); L.done.clear(); L.sources = []; L.turn = []; L.muted = false; L.slow = false;
     ui.panel.dataset.live = '1'; ui.stage.classList.remove('compact');
     addBotNote('Live conversation — just talk. You can interrupt me any time.');
