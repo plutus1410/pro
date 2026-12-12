@@ -182,6 +182,7 @@
   const fieldsOf = (n, out = []) => { if (!n) return out; if (n.k === 'f' && !out.includes(n.f)) out.push(n.f); ['l', 'r', 'x'].forEach((k) => fieldsOf(n[k], out)); return out; };
 
   /* ---------------------------------------------------------------- ready-made screens */
+  const SHOW_FIRST = 4; // v105: the first 4 ready-made screens show; "Show more →" opens the rest
   const PRESETS = [
     ['Quality compounders', 'Return on capital employed > 20 AND Average return on capital employed 3Years > 18 AND Sales growth 5Years > 12 AND Debt to equity < 0.5'],
     ['Debt-free & growing', 'Debt to equity < 0.1 AND Sales growth 3Years > 15 AND Profit growth 3Years > 15'],
@@ -297,7 +298,8 @@
       <div class="sx-fields hidden" id="sxFieldList"></div>
       <section class="sx-cards" id="sxCards" aria-label="Ready-made screens">
         <div class="sx-ch"><h2>Ready-made screens</h2><span>Tap one to run it — then change it as you like</span></div>
-        <div class="sx-grid">${PRESETS.map(([n, q], i) => { const [kind, what] = PRESET_INFO[n] || ['Screen', '']; return `<button type="button" class="sx-card" data-p="${i}" title="${esc(q)}"><span class="sx-tag" data-k="${esc(kind.toLowerCase())}">${esc(kind)}</span><b>${esc(n)}</b><span class="sx-what">${esc(what)}</span><span class="sx-cn"></span></button>`; }).join('')}</div>
+        <div class="sx-grid" id="sxGrid">${PRESETS.map(([n, q], i) => { const [kind, what] = PRESET_INFO[n] || ['Screen', '']; return `<button type="button" class="sx-card${i >= SHOW_FIRST ? ' sx-extra' : ''}" data-p="${i}" title="${esc(q)}"><span class="sx-tag" data-k="${esc(kind.toLowerCase())}">${esc(kind)}</span><b>${esc(n)}</b><span class="sx-what">${esc(what)}</span><span class="sx-cn"></span></button>`; }).join('')}</div>
+        ${PRESETS.length > SHOW_FIRST ? `<button type="button" class="sx-more" id="sxMore" aria-expanded="false" aria-controls="sxGrid">Show more <span aria-hidden="true">→</span></button>` : ''}
         <div id="sxSaved"></div>
       </section>
       <section class="sx-results" id="sxRes"></section>`;
@@ -319,6 +321,16 @@
       $('#sxSaveBox').classList.add('hidden'); $('#sxSaveName').value = ''; renderSaved();
     };
     $('#sxSaveName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#sxSaveOk').click(); });
+    // v105: Show more → / Show less ← — open or close the rest of the ready-made screens
+    const more = $('#sxMore');
+    if (more) more.addEventListener('click', () => {
+      const box = $('#sxCards'), open = !box.classList.contains('sx-all');
+      box.classList.toggle('sx-all', open);
+      more.setAttribute('aria-expanded', String(open));
+      more.innerHTML = open ? 'Show less <span aria-hidden="true">←</span>' : 'Show more <span aria-hidden="true">→</span>';
+      if (open) more.focus({ preventScroll: true });
+      else { const top = box.getBoundingClientRect().top; if (top < 0) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
     $('#sxCards').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) { q.value = PRESETS[+b.dataset.p][1]; run(q.value, true); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     $('#sxSaved').addEventListener('click', (e) => {
       const x = e.target.closest('[data-del]'); if (x) { setSaved(saved().filter((_, i) => i !== +x.dataset.del)); renderSaved(); return; }

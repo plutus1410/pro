@@ -713,7 +713,7 @@
      stress does to the portfolio, downside risk, market and macro sensitivity, diversification and liquidity.
      Every number has an "i" that opens its definition; the explanations stay hidden until asked for. */
   const SECTIONS = [
-    ['zone', 'Overview'], ['impact', 'Stress impact'], ['custom', 'Your scenario'], ['nifty', 'vs Nifty 50'], ['downside', 'Downside risk'], ['market', 'Market & macro'],
+    ['zone', 'Overview'], ['impact', 'Stress impact'], ['custom', 'Your scenario'], ['nifty', 'vs Nifty 50'], ['downside', 'Downside risk'], ['mc', 'Monte Carlo'], ['market', 'Market & macro'],
     ['divers', 'Diversification'], ['liq', 'Liquidity'], ['method', 'Method']
   ];
   const HZ = [[0, '1 day', 1], [1, '10 days', 10], [2, '1 month', 21]];
@@ -791,6 +791,8 @@
           <div><h3 class="sd-ch">Drawdown since ${o.full.dates[0].slice(0, 4)}</h3><div class="st-chart sm"><canvas id="sdDD" aria-label="Drawdown from the previous high"></canvas></div></div>
         </div>`)}
 
+      ${sec('mc', 'Monte Carlo simulation', mcShell(o), 'Thousands of possible futures for this portfolio')}
+
       ${sec('market', 'Market & macro', `
         <div class="sd-grid g4">
           ${M('Portfolio beta', o.bt.beta.toFixed(2), `Nifty ±10% → you ${o.bt.beta >= 0 ? '±' : '∓'}${Math.abs(o.bt.beta * 10).toFixed(1)}%`, 'How much the portfolio moves for a 1% move in the Nifty 50 (value-weighted, Blume-adjusted holding betas). Above 1 swings more than the market.')}
@@ -839,12 +841,106 @@
       </div>
       </div>`;
     wireDash(o);
-    drawAll(o); drawVs(o); drawDown(o); drawTorn(o); drawComp(o);
+    drawAll(o); drawVs(o); drawDown(o); drawTorn(o); drawComp(o); runMC(o);
     if (window.PlutusStressAnim) window.PlutusStressAnim.countUp($('.sd-hero'));
     res.classList.remove('sx-in'); void res.offsetWidth; res.classList.add('sx-in');
   }
 
 
+
+  /* ================================================================ v105: Monte Carlo simulation
+     5,000 possible futures for today's portfolio over 3 months, 1 year or 3 years. Two ways to make a future:
+     "Real history" pastes together 10-day stretches of the portfolio's own past (since 2004, so 2008 and 2020 are in the
+     mix); "Fat tails" draws Student-t days at today's volatility. "With past growth" keeps the average gain of the past;
+     "No growth" takes it out, leaving only the ups and downs. The random numbers start from the portfolio itself, so
+     the same portfolio always gives the same answer. */
+  const MC_DAYS = [[63, '3 months'], [250, '1 year'], [750, '3 years']];
+  const MC_METHOD = [['boot', 'Real history'], ['t', 'Fat tails']];
+  const MC_GROWTH = [[true, 'With past growth'], [false, 'No growth']];
+  const MC_PATHS = 5000;
+  function mcOpts() { if (!st.mc) st.mc = { days: 250, method: 'boot', growth: true }; return st.mc; }
+  function mcSeed() { let h = 2166136261; const t = shareHash(); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function mcShell(o) {
+    const q = mcOpts(), seg = (k, list, label) => `<div class="sd-seg" role="group" aria-label="${label}">${list.map(([v, t]) => { const on = v === q[k]; return `<button type="button" data-mc="${k}:${k === 'growth' ? (v ? 1 : 0) : v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${t}</button>`; }).join('')}</div>`;
+    return `<div class="mc-ctl">${seg('days', MC_DAYS, 'How far ahead')}${seg('method', MC_METHOD, 'How futures are made')}${seg('growth', MC_GROWTH, 'Growth')}</div>
+      <div class="sd-grid g4" id="mcNums"><p class="mc-wait">Simulating ${MC_PATHS.toLocaleString('en-IN')} futures…</p></div>
+      <div class="sd-charts2 mc-charts">
+        <div><div class="sd-chart-h"><h3 id="mcFanH">Portfolio value over the next year</h3><ul class="st-key"><li><i class="k-mc90"></i>9 in 10 futures</li><li><i class="k-mc50"></i>Middle half</li><li><i class="k-mcmid"></i>Middle future</li><li><i class="k-line"></i>Your limit</li></ul></div><div class="st-chart"><canvas id="mcFan" aria-label="Range of possible portfolio values over time"></canvas></div></div>
+        <div><h3 class="sd-ch" id="mcHistH">Where you could end up</h3><div class="st-chart"><canvas id="mcHist" aria-label="Spread of possible end results"></canvas></div></div>
+      </div>
+      <p class="sd-def-s mc-note" id="mcNote"></p>`;
+  }
+  function mcNumsHTML(o, r, q) {
+    const T = o.Pf.total, s = r.end.slice().sort((a, b) => a - b), N = s.length, at = (p) => s[Math.min(N - 1, Math.max(0, Math.floor(p * (N - 1))))];
+    const k5 = Math.max(1, Math.floor(0.05 * N)), es = s.slice(0, k5).reduce((a, v) => a + v, 0) / k5, L = st.limit, lim = Math.round(L * 100);
+    const pLoss = s.filter((x) => x < 0).length / N, pEnd = s.filter((x) => x <= -L).length / N, pAny = r.dd.filter((x) => x <= -L).length / N;
+    const dds = r.dd.slice().sort((a, b) => a - b), ddMed = dds[Math.floor(0.5 * (N - 1))], dd5 = dds[Math.floor(0.05 * (N - 1))];
+    const span = (MC_DAYS.find(([d]) => d === q.days) || [0, ''])[1], chance = (p) => (p < 0.001 ? 'under 0.1%' : p > 0.999 ? 'over 99.9%' : pc(p, p < 0.1 ? 1 : 0));
+    const med = at(0.5), good = at(0.95);
+    return [
+      M('Middle outcome', rsShort(T * (1 + med), true), `${pc(med, 1)} in ${span}`, `Half of the ${N.toLocaleString('en-IN')} simulated futures end above this value and half below (the median).`),
+      M('Bad case (1 in 20)', loss(at(0.05)), `${rsShort(T * at(0.05))} · ${span}`, `Monte Carlo value at risk, 95%: only 1 future in 20 ends ${span} from now worse than this.`, 'warn'),
+      M('Average of the worst 5%', loss(es), rsShort(T * es), 'Expected shortfall, 95%: the average result of the worst 1 in 20 futures. It shows how bad the bad cases get.', 'bad'),
+      M('Good case (1 in 20)', pc(good, 1), rsShort(T * (1 + good), true), 'Only 1 future in 20 ends better than this.'),
+      M('Chance of ending lower', chance(pLoss), `than ${rsShort(T, true)} today`, `The share of futures that end ${span} from now below today's value.`),
+      M(`Chance of ending ${lim}%+ lower`, chance(pEnd), 'past your loss limit at the end', `The share of futures that end ${span} from now more than your ${lim}% limit below today's value.`, pEnd >= 0.05 ? 'bad' : ''),
+      M(`Chance of a ${lim}%+ fall on the way`, chance(pAny), 'at any point, even if it recovers', `The share of futures that at some point fall more than ${lim}% from their previous high, even if they recover by the end. Usually higher than ending past the limit.`, pAny >= 0.1 ? 'warn' : ''),
+      M('Deepest fall on the way', loss(ddMed), `typical · worst 1 in 20: ${loss(dd5)}`, 'The largest fall from a previous high inside each future (maximum drawdown): the typical future, and the 1-in-20 worst.')
+    ].join('');
+  }
+  let mcTimer = null;
+  function runMC(o) {
+    const q = mcOpts(), box = $('#mcNums'); if (!box) return;
+    const key = `${q.days}|${q.method}|${q.growth}`;
+    st.mcCache = st.mcCache && st.mcCache.pf === o ? st.mcCache : { pf: o, runs: {} };
+    clearTimeout(mcTimer);
+    box.classList.add('mc-busy');
+    mcTimer = setTimeout(() => {               // let the page paint first; the 3-year fat-tail run takes a moment on a phone
+      const r = st.mcCache.runs[key] || (st.mcCache.runs[key] = R.mcPaths(o.full.r, { days: q.days, paths: MC_PATHS, method: q.method, growth: q.growth, seed: mcSeed(), steps: q.days > 250 ? 72 : 60 }));
+      if (!$('#mcNums')) return;
+      box.innerHTML = mcNumsHTML(o, r, q); box.classList.remove('mc-busy');
+      const span = (MC_DAYS.find(([d]) => d === q.days) || [0, ''])[1];
+      $('#mcFanH').textContent = `Portfolio value over the next ${span === '1 year' ? 'year' : span}`;
+      $('#mcNote').textContent = `${MC_PATHS.toLocaleString('en-IN')} simulated futures of today's holdings. ${q.method === 't' ? `Fat tails: each day is drawn from a Student-t curve (5 degrees of freedom) at the portfolio's volatility of the last 3 years, so big days come more often than a bell curve allows.` : `Real history: each future is made of 10-day stretches of the portfolio's own past since ${mon(o.full.dates[0])}, picked at random, so crashes like 2008 and 2020 are in the mix.`} ${q.growth ? 'Past average growth is kept.' : 'Past average growth is taken out, leaving only the ups and downs.'} The same portfolio always gives the same result. A simulation, not a forecast.`;
+      drawMC(o, r, q);
+    }, 30);
+  }
+  function drawMC(o, r, q) {
+    if (!window.Chart) return; chartBase();
+    st.charts = st.charts.filter((c) => { if (c.canvas && /^mc(Fan|Hist)$/.test(c.canvas.id)) { c.destroy(); return false; } return true; });
+    const T = o.Pf.total, acc = css('--accent', '#2a49c4'), bad = css('--bad', '#cf2e3e'), warn = css('--warn', '#c2410c'), good = css('--good', '#0a875a'), L = st.limit;
+    const lab = r.at.map((d) => (q.days <= 63 ? `${Math.round(d / 21 * 10) / 10} mo` : q.days <= 250 ? `${Math.round(d / 21)} mo` : `${(d / 250).toFixed(1)} yr`));
+    const v = (a) => a.map((x) => +(T * (1 + x)).toFixed(0)), B = r.bands;
+    const limitLine = { id: 'mcLim', afterDatasetsDraw(c) { const y = c.scales.y.getPixelForValue(T * (1 - L)), a = c.chartArea; if (y < a.top || y > a.bottom) return; const g = c.ctx; g.save(); g.strokeStyle = bad; g.setLineDash([5, 4]); g.lineWidth = 1.4; g.beginPath(); g.moveTo(a.left, y); g.lineTo(a.right, y); g.stroke(); g.fillStyle = bad; g.font = '600 10px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(`${Math.round(L * 100)}% limit`, a.right - 4, y - 5); g.restore(); } };
+    const fill = (a) => `color-mix(in srgb, ${acc} ${a}%, transparent)`;
+    st.charts.push(new Chart($('#mcFan'), {
+      type: 'line', plugins: [limitLine],
+      data: { labels: lab, datasets: [
+        { label: '1 in 20 worst', data: v(B.q05), borderWidth: 0, pointRadius: 0, fill: false },
+        { label: '1 in 20 best', data: v(B.q95), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fill(14) },
+        { label: 'Middle half, low', data: v(B.q25), borderWidth: 0, pointRadius: 0, fill: false },
+        { label: 'Middle half, high', data: v(B.q75), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fill(30) },
+        { label: 'Middle future', data: v(B.q50), borderColor: acc, borderWidth: 2.2, pointRadius: 0, fill: false, tension: 0.2 }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (x) => `After ${x[0].label}`, label: (x) => `${x.dataset.label}: ${rsShort(x.raw, true)}` } } },
+        scales: { x: { ticks: { maxTicksLimit: 7, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { maxTicksLimit: 5, callback: (y) => rsShort(y, true) } } } }
+    }));
+    // where the futures end: a histogram of end results, coloured by gain / loss / past the limit
+    const s = r.end.slice().sort((a, b) => a - b), N = s.length, lo = s[Math.floor(0.005 * N)], hi = s[Math.floor(0.995 * (N - 1))];
+    const Bn = 40, wd = (hi - lo) / Bn || 0.001, bins = Array(Bn).fill(0);
+    s.forEach((x) => { const k = Math.min(Bn - 1, Math.max(0, Math.floor((x - lo) / wd))); bins[k]++; });
+    const mid = bins.map((_, k) => lo + (k + 0.5) * wd), idx = (x) => Math.max(0, Math.min(Bn - 1, (x - lo) / wd - 0.5));
+    const v5 = s[Math.floor(0.05 * (N - 1))];
+    st.charts.push(new Chart($('#mcHist'), {
+      type: 'bar', plugins: [vLines],
+      data: { labels: mid.map((m) => pc(m, 0)), datasets: [{ data: bins, backgroundColor: mid.map((m) => (m <= -L ? bad : m < 0 ? warn : good)), borderRadius: 2, barPercentage: 1, categoryPercentage: 0.95 }] },
+      options: { responsive: true, maintainAspectRatio: false,
+        plugins: { sdV: { lines: [{ i: idx(v5), c: bad, t: '1 in 20' }, ...(lo < -L ? [{ i: idx(-L), c: css('--dim', '#9aa3b2'), t: 'Limit' }] : [])] }, legend: { display: false },
+          tooltip: { callbacks: { title: (x) => `Around ${x[0].label}`, label: (x) => `${x.raw.toLocaleString('en-IN')} of ${N.toLocaleString('en-IN')} futures` } } },
+        scales: { x: { ticks: { maxTicksLimit: 7, maxRotation: 0 }, grid: { display: false } }, y: { ticks: { maxTicksLimit: 4 } } } }
+    }));
+  }
 
   /* ---- v70: build your own scenario (sliders → the same betas as every other scenario) */
   const CX0 = { nifty: 0, size: 0, oil: 0, fx: 0, rates: 0, sector: '', sectorMove: 0 };
@@ -1031,6 +1127,8 @@
       if (i) { const m = i.closest('.sd-m'), on = m.classList.toggle('open'); i.setAttribute('aria-expanded', String(on)); return; }
       const hz = e.target.closest('[data-hz]');
       if (hz) { st.hz = +hz.dataset.hz; $$('[data-hz]').forEach((b) => { const on = b === hz; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); $('#sdDown').innerHTML = downHTML(o); drawDown(o, true); return; }
+      const mc = e.target.closest('[data-mc]');
+      if (mc) { const [k, v] = mc.dataset.mc.split(':'); mcOpts()[k] = k === 'days' ? +v : k === 'growth' ? v === '1' : v; $$(`[data-mc^="${k}:"]`).forEach((b) => { const on = b === mc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); runMC(o); return; }
       const cm = e.target.closest('[data-cm]');
       if (cm) { st.cm = cm.dataset.cm; $$('[data-cm]').forEach((b) => b.classList.toggle('on', b === cm)); $('#sdHeat').innerHTML = heatHTML(o); }
     });
@@ -1239,12 +1337,13 @@
     const out = [];
     document.querySelectorAll('#sdRoot .sd-hero, #sdRoot .sd-sec').forEach((sx) => {
       const head = tidy((sx.querySelector('.sd-head h2, .sd-zone-t h2') || {}).textContent || 'Overview'), lines = [];
+      const mcOn = [...sx.querySelectorAll('.mc-ctl button.on')].map((b) => tidy(b.textContent)); if (mcOn.length) lines.push(`Settings now: ${mcOn.join(' · ')} (the visitor can change them)`);
       sx.querySelectorAll('.sd-m').forEach((m) => {
         const l = tidy((m.querySelector('.sd-l') || {}).textContent), v = tidy((m.querySelector('.sd-v') || {}).textContent), sub = tidy((m.querySelector('.sd-s') || {}).textContent), def = tidy((m.querySelector('.sd-def') || {}).textContent);
         lines.push(`- ${l}: ${v}${sub ? ' (' + sub + ')' : ''}${def ? ' — means: ' + def : ''}`);
       });
       sx.querySelectorAll('.sd-hero-nums > div, .sd-parts li, .sc-bars li, .sc-hl li, table tr').forEach((r) => { const t = tidy(r.innerText || r.textContent); if (t) lines.push('- ' + t.replace(/\t/g, ' | ')); });
-      sx.querySelectorAll('.sd-zone-t p, .st-note, .sd-note').forEach((p) => { const t = tidy(p.textContent); if (t) lines.push(t); });
+      sx.querySelectorAll('.sd-zone-t p, .st-note, .sd-note, .mc-note').forEach((p) => { const t = tidy(p.textContent); if (t) lines.push(t); });
       out.push(`## ${head}\n${lines.join('\n').slice(0, 2600)}`);
     });
     return out.join('\n\n').slice(0, max || 16000);

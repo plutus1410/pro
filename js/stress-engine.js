@@ -562,6 +562,47 @@
     }
     return { ret: out, dd };
   }
+  /* ---- v105: Monte Carlo with whole paths, for the dashboard's fan chart ----
+     method 'boot': 10-day blocks of the portfolio's real daily history pasted together (keeps crashes, fat tails and calm/storm
+     spells); 't': fat-tailed Student-t days (5 degrees of freedom) at the portfolio's own volatility of the last 3 years.
+     growth false: the average daily gain is taken out, so only the ups and downs are left (a pure risk view).
+     Returns each path's end return and deepest fall from a high, and the value bands (5/25/50/75/95th) at `steps` points. */
+  function mcPaths(daily, o) {
+    o = o || {};
+    const days = o.days || 250, P = o.paths || 5000, block = o.block || 10, steps = Math.min(days, o.steps || 60), growth = o.growth !== false;
+    const R = rng(o.seed || 7), end = new Float64Array(P), dd = new Float64Array(P), ck = new Float32Array((steps + 1) * P);
+    const at = []; for (let c = 0; c <= steps; c++) at.push(Math.round((c * days) / steps));
+    let draw, fresh = () => {};
+    if (o.method === 't') {
+      const nu = 5, m = moments(daily.slice(-750)), sc = m.sd * Math.sqrt((nu - 2) / nu), mu = growth ? m.mean : 0;
+      let spare = null;
+      const gauss = () => { if (spare != null) { const z = spare; spare = null; return z; } let u = 0; while (!u) u = R(); const v = R(), r = Math.sqrt(-2 * Math.log(u)); spare = r * Math.sin(2 * Math.PI * v); return r * Math.cos(2 * Math.PI * v); };
+      // chi-square with 5 degrees of freedom = chi-square(4) + one squared normal, and chi-square(4) = -2 ln(U1 U2): same numbers, far fewer draws
+      draw = () => { let u = 0; while (!u) u = R() * R(); const z = gauss(), chi = -2 * Math.log(u) + z * z; return mu + sc * gauss() / Math.sqrt(chi / nu); };
+    } else {
+      const mu = growth ? 0 : mean(daily), n = Math.max(1, daily.length - block);
+      let s = 0, k = block;
+      draw = () => { if (k >= block) { s = Math.floor(R() * n); k = 0; } return daily[s + k++] - mu; };
+      fresh = () => { k = block; }; // every path starts on a new block
+    }
+    for (let p = 0; p < P; p++) {
+      let g = 1, peak = 1, md = 0, c = 1;
+      ck[p] = 1; fresh();
+      for (let d = 1; d <= days; d++) {
+        g *= 1 + Math.max(-0.5, draw());
+        if (g > peak) peak = g; else if (g / peak - 1 < md) md = g / peak - 1;
+        if (d === at[c]) { ck[c * P + p] = g; c++; }
+      }
+      end[p] = g - 1; dd[p] = md;
+    }
+    const Q = [0.05, 0.25, 0.5, 0.75, 0.95], bands = Q.map(() => []), col = new Float32Array(P);
+    for (let c = 0; c <= steps; c++) {
+      for (let p = 0; p < P; p++) col[p] = ck[c * P + p];
+      col.sort();
+      Q.forEach((q, i) => bands[i].push(col[Math.min(P - 1, Math.floor(q * (P - 1)))] - 1));
+    }
+    return { end: Array.from(end), dd: Array.from(dd), at, bands: { q05: bands[0], q25: bands[1], q50: bands[2], q75: bands[3], q95: bands[4] } };
+  }
   function mcSummary(ret) {
     const s = ret.slice().sort((a, b) => a - b), q = (x) => pct(s, x), tail = (c) => { const k = Math.max(1, Math.floor((1 - c) * s.length)); return s.slice(0, k).reduce((a, v) => a + v, 0) / k; };
     return { sorted: s, var95: -q(0.05), var99: -q(0.01), es95: -tail(0.95), es99: -tail(0.99), median: q(0.5), pLoss: s.filter((x) => x < 0).length / s.length, p20: s.filter((x) => x <= -0.2).length / s.length };
@@ -773,7 +814,7 @@
     return { you, nif, up: cap(up), down: cap(dn), months: P.length, beatMonths: beat, crises: hist.length, better, worstName: worst ? worst.name : '', hist, growth: { you: gY, nif: gN, dates: gD }, years: yrs };
   }
 
-  const API = { customShock, RATE_100BP, SECTOR_NAMES, vsNifty, betas, volOf, stressedVol, corrMatrix, componentVaR, peCompression, cagr, recovery, stressZone, ZONES, HYPO, HYPO_GROUPS, FUND, sizeOf, sizeBetas, shockRet2, runShock2, runLibrary, windowStats, volContrib, exposures, fundStress, runFund, monteCarloT, mcSummary, reverseAll, exitCost, liquidityStressed, levers, horizon, moments, ewmaVol, riskTable, stressedVaR, drawdown, concentration, contributions, vsMarket, SCENARIOS, PRESETS, sectorKey, fit, windowIdx, runScenarios, runShock, shockRet, sensitivity, reverse, portfolioDaily, varES, kupiec, crashCheck, liquidity, monteCarlo, pct, explain, alignCloses, bp, indexOn, compound, at };
+  const API = { customShock, RATE_100BP, SECTOR_NAMES, vsNifty, betas, volOf, stressedVol, corrMatrix, componentVaR, peCompression, cagr, recovery, stressZone, ZONES, HYPO, HYPO_GROUPS, FUND, sizeOf, sizeBetas, shockRet2, runShock2, runLibrary, windowStats, volContrib, exposures, fundStress, runFund, monteCarloT, mcSummary, mcPaths, reverseAll, exitCost, liquidityStressed, levers, horizon, moments, ewmaVol, riskTable, stressedVaR, drawdown, concentration, contributions, vsMarket, SCENARIOS, PRESETS, sectorKey, fit, windowIdx, runScenarios, runShock, shockRet, sensitivity, reverse, portfolioDaily, varES, kupiec, crashCheck, liquidity, monteCarlo, pct, explain, alignCloses, bp, indexOn, compound, at };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.PlutusRisk = API;
 })(typeof window !== 'undefined' ? window : globalThis);
