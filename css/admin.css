@@ -6,19 +6,19 @@ body.adm-page { margin: 0; padding: 0 !important; min-height: 100vh; background:
 .adm-top h1 { margin: 0; padding-left: 14px; border-left: 1px solid var(--line); font-size: 15px; font-weight: 650; letter-spacing: .02em; color: var(--muted); text-transform: none; }
 .adm-ctl { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 .adm-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
-.adm-seg button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.adm-seg button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .adm-seg button.on { background: var(--accent); color: #fff; }
-.adm-btn { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--hi); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.adm-btn { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--hi); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .adm-btn:hover { border-color: var(--accent); } .adm-btn:disabled { opacity: .5; cursor: default; }
 .adm { max-width: 1280px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 40px) 60px; display: flex; flex-direction: column; gap: 16px; }
 .adm-msg { margin: 60px auto; max-width: 60ch; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.6; }
-.adm-msg code, .adm-card code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, var(--hi) 7%, transparent); }
+.adm-msg code, .adm-card code { font-size: .92em; padding: 1px 5px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--hi) 7%, transparent); }
 .adm-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.adm-t { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
-.adm-t span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.adm-t { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.adm-t span { font-size: 13px; color: var(--muted); font-weight: 600; }
 .adm-t b { font-size: 28px; color: var(--hi); letter-spacing: -.02em; }
 .adm-t em { font-style: normal; font-size: 12px; color: var(--muted); }
-.adm-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); min-width: 0; }
+.adm-card { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); min-width: 0; }
 .adm-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .adm-h h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--hi); text-transform: none; letter-spacing: 0; }
 .adm-h h2 small { font-weight: 500; color: var(--muted); margin-left: 4px; }
@@ -32,13 +32,13 @@ body.adm-page { margin: 0; padding: 0 !important; min-height: 100vh; background:
 .adm-bars li > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--hi); }
 .adm-bars li > span small { color: var(--muted); margin-left: 4px; }
 .adm-bars li > span a { color: var(--accent); text-decoration: none; font-weight: 600; }
-.adm-bars i { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--hi) 7%, transparent); overflow: hidden; }
-.adm-bars em { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
-.adm-bars b { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2.5ch; text-align: right; }
+.adm-bars i { height: 8px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--hi) 7%, transparent); overflow: hidden; }
+.adm-bars em { display: block; height: 100%; border-radius: var(--r-xs); background: var(--accent); }
+.adm-bars b { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2.5ch; text-align: right; }
 .adm-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 10px 0; }
 .adm-scroll { overflow-x: auto; }
 .adm-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-.adm-tbl th { text-align: left; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.adm-tbl th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .adm-tbl td { padding: 9px 10px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); vertical-align: middle; white-space: nowrap; }
 .adm-tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
 .adm-tbl tr:last-child td { border-bottom: 0; }
@@ -57,11 +57,11 @@ body.adm-page { margin: 0; padding: 0 !important; min-height: 100vh; background:
 }
 /* v109: the admin key form */
 .hidden { display: none !important; }
-.adm-key { max-width: 420px; margin: 70px auto; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.adm-key { max-width: 420px; margin: 70px auto; padding: 26px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .adm-key h2 { margin: 0; font-size: 20px; color: var(--hi); text-transform: none; letter-spacing: -.01em; }
-.adm-key p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
-.adm-key input { padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-size: 15px; }
+.adm-key p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.adm-key input { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; font-size: 15px; }
 .adm-key input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .adm-go { align-self: flex-start; background: var(--accent); color: #fff; border-color: var(--accent); padding: 9px 18px; }
 .adm-bad { color: var(--bad, #cf2e3e) !important; }
-.adm-tbl code { font-size: 12.5px; }
+.adm-tbl code { font-size: 13px; }

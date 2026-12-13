@@ -1,0 +1,49 @@
+/* ============================================================
+   PLUTUS — v112: site-wide design rules (loaded last, after every page's own CSS)
+   1. Keyboard focus is always visible.
+   2. Touch screens: every control is comfortable to tap (at least 36px tall for buttons, 40px+ invisible hit areas for
+      small text links and icons), without changing how anything looks with a mouse.
+   The corner-radius scale (--r-xs/sm/md/lg), the type scale and the colour contrast fixes live in style.css.
+   ============================================================ */
+
+/* 1. focus: one clear ring for keyboard users (components that draw their own ring keep it — this is the fallback) */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="switch"], [role="tab"]):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+:where(input, select, textarea):focus-visible { outline-offset: 1px; }
+
+/* 2. touch screens */
+@media (pointer: coarse) {
+  /* text links and link-like buttons: a bigger invisible tap area; padding and the matching negative margin cancel out,
+     so nothing moves */
+  .topbar .brand, .topbar.has-cmp .brand { padding-block: 8px; margin-block: -8px; }
+  .foot-line a, #footLogos a, .nb-all, .cx-open, .st-link, .sx-more, .sd-why > summary { padding-block: 12px; margin-block: -12px; }
+  .st-minput input { padding-block: 9px; margin-block: -9px; }
+
+  /* small round icons: the circle stays the same size, the tap area around it grows */
+  .kpi .info, .sd-i, .st-del, .cx-rm { position: relative; }
+  .kpi .info::after, .sd-i::after, .st-del::after, .cx-rm::after { content: ""; position: absolute; inset: -11px; border-radius: 50%; }
+
+  /* buttons with a visible box: at least 36px tall */
+  .toggle button, .st-seg button, .sd-seg button, .cx-quick button, .tbl-btn, .nf-chip, .sd-explain { min-height: 36px; }
+  .st-amt input { min-height: 34px; }
+
+  /* sliders: a taller track area makes the thumb easy to grab */
+  input[type="range"] { min-height: 32px; }
+}
+
+/* 3. colour contrast for text (light mode). Gold is lovely for icons and accents but too light for small text on cream,
+   so gold TEXT uses a deeper shade (4.8:1). The stress-zone headline keeps its zone colour, mixed a little towards
+   black in light mode so it stays readable (the gauge itself keeps the bright colours). */
+:root { --accent-2-text: #8f6210; }
+:root[data-theme="dark"] { --accent-2-text: var(--accent-2); }
+:root:not([data-theme="dark"]) .eyebrow, .sx-tag[data-k="value"] { color: var(--accent-2-text); }
+#sdZoneH { color: var(--zc, var(--hi)); }
+:root:not([data-theme="dark"]) #sdZoneH { color: color-mix(in srgb, var(--zc, var(--hi)) 72%, #000); }
+/* the "54 /100" score beside the stress zone: fixed sizes on the type scale (it was 0.52em of the headline, 9.8px on phones) */
+.sd-zs { font-size: 20px; } .sd-zs small { font-size: 12px; }
+@media (max-width: 640px) { .sd-zs { font-size: 16px; } .sd-zs small { font-size: 11px; } }
+
+/* the section-tab bar on company pages and the Stress test floats like a card, so it gets the card corners */
+.secnav { border-radius: var(--r-md); }
+.secnav .sn-track { border-radius: inherit; }
