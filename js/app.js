@@ -675,7 +675,17 @@
     }
   }
   // keepScroll: re-showing the same view (e.g. a company added on the Compare page) keeps the scroll position
+  // v111: a soft fade when moving from one page to another (not on the first page shown, and not for reduced motion)
+  let lastView = null;
+  const VIEW_EL = { search: '#viewSearch', dash: '#viewDash', compare: '#viewCompare', screen: '#viewScreen', stress: '#viewStress' };
+  function fadeIn(v) {
+    const el = $(VIEW_EL[v] || ''); if (!el) return;
+    el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');   // restart the animation
+    clearTimeout(el._vt); el._vt = setTimeout(() => el.classList.remove('view-in'), 600);
+  }
   function showView(v, keepScroll) {
+    if (lastView !== null && lastView !== v) fadeIn(v);
+    lastView = v;
     document.body.classList.toggle('on-home', v === 'search');
     document.body.classList.toggle('on-stock', v === 'dash'); // v62: stock pages get a tighter top bar on phones
     document.body.classList.toggle('on-stress', v === 'stress'); // v51: hides the navbar's own Stress test button
@@ -3561,7 +3571,7 @@
     });
     attachSearch($('#miniSearch'), $('#miniSuggest'));
     const mini = $('#miniSearch'), mq = window.matchMedia('(max-width: 640px)');
-    const ph = () => { mini.placeholder = mq.matches ? 'Search…' : 'Search a company…'; };
+    const ph = () => { mini.placeholder = mq.matches ? 'Search…' : 'Search another company…'; };
     ph(); if (mq.addEventListener) mq.addEventListener('change', ph);
     initCompareSwitch();
     $('#quickChips').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (b) location.hash = '#/s/' + encodeURIComponent(b.dataset.s); });
