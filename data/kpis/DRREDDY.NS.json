@@ -1,0 +1,80 @@
+{
+ "symbol": "DRREDDY.NS",
+ "bundle": "b9c52087bc887dc8c84c",
+ "made": "2026-12-13T11:05:10.751Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Diluted EPS",
+   "value": "11.1",
+   "unit": "₹",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "",
+   "quote": "Diluted EPS for the quarter is ₹11.1.",
+   "source": 2,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 3
+  },
+  {
+   "name": "Operating working capital",
+   "value": "14650",
+   "unit": "₹ crore",
+   "period": "as of 30th September 2026",
+   "segment": "",
+   "change": "an increase of ₹297 crores over 30th June 2026",
+   "quote": "Operating working capital as of 30th September 2026 was ₹14,650 crores",
+   "source": 2,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 3
+  },
+  {
+   "name": "Net cash surplus",
+   "value": "2502",
+   "unit": "₹ crore",
+   "period": "as of September 30, 2026",
+   "segment": "",
+   "change": "",
+   "quote": "As of September 30, 2026, we have a net cash surplus of ₹2,502 crores",
+   "source": 2,
+   "doc": "Oct 2026 earnings call · Q2 FY2027",
+   "page": 3
+  },
+  {
+   "name": "Europe new GX product launches",
+   "value": "6",
+   "unit": "products",
+   "period": "Q2FY27",
+   "segment": "Europe",
+   "change": "",
+   "quote": "NEW GX PRODUCT LAUNCHES 6 Q2FY27",
+   "source": 11,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 11
+  },
+  {
+   "name": "Europe new filings",
+   "value": "3",
+   "unit": "filings",
+   "period": "Q2FY27",
+   "segment": "Europe",
+   "change": "",
+   "quote": "NEW FILINGS 3 Q2FY27",
+   "source": 11,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 11
+  },
+  {
+   "name": "Europe present in countries",
+   "value": "16",
+   "unit": "countries",
+   "period": "Q2FY27",
+   "segment": "Europe",
+   "change": "",
+   "quote": "EU* COUNTRIES PRESENT IN 16",
+   "source": 11,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 11
+  }
+ ]
+}
