@@ -279,7 +279,10 @@ html.pv-open .pv-fab { opacity: 0; pointer-events: none; }
 .pv-livebar .pv-btn { padding: 6px 12px; }
 .pv-livebar #pvLiveMute[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 /* while live, the typed-question tools step aside (typing still works after the call ends) */
-.pv-panel[data-live="1"] .pv-scope, .pv-panel[data-live="1"] .pv-chips, .pv-panel[data-live="1"] .pv-stoprow, .pv-panel[data-live="1"] .pv-form { display: none; }
+.pv-panel[data-live="1"] .pv-scope, .pv-panel[data-live="1"] .pv-chips, .pv-panel[data-live="1"] .pv-stoprow { display: none; }
+/* v110: the text box stays during a voice conversation (typed questions are answered out loud); the mic and language
+   picker are for the older press-to-talk mode, so they step aside */
+.pv-panel[data-live="1"] .pv-form #pvMic, .pv-panel[data-live="1"] .pv-form .pv-lang { display: none; }
 .pv-msg.live .pv-cap { margin: 0; white-space: pre-wrap; }
 .pv-msg.bot.live.open .pv-cap::after { content: ""; display: inline-block; width: 6px; height: 1em; margin-left: 3px; vertical-align: -2px; background: var(--accent); animation: pvCaret 1s steps(2) infinite; }
 .pv-msg.user.live.open { opacity: .85; }
@@ -296,12 +299,5 @@ html.pv-open .pv-fab { opacity: 0; pointer-events: none; }
 .pv-msg.pv-wait { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .pv-panel[data-page="screen"] .pv-scope, .pv-panel[data-page="stress"] .pv-scope, .pv-panel[data-page="screen"] .pv-status, .pv-panel[data-page="stress"] .pv-status { display: none; }
 .pv-panel[data-page="screen"] .pv-spoken, .pv-panel[data-page="stress"] .pv-spoken { white-space: pre-line; }
-/* on the Screener and Stress test the panel docks to the side, so the screen it runs and the numbers it changes stay in view */
-@media (min-width: 901px) {
-  .pv-panel[data-page="screen"], .pv-panel[data-page="stress"] {
-    top: auto; left: auto; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
-    width: min(440px, 36vw); height: min(640px, calc(100dvh - var(--topbar-h, 68px) - 36px)); transform: none; transform-origin: 100% 100%; animation-name: pvOpenMobile;
-  }
-}
-/* phones: a shorter sheet on these pages, with "View" links to tuck it away */
-@media (max-width: 640px) { .pv-panel[data-page="screen"], .pv-panel[data-page="stress"] { height: min(62dvh, 560px); } }
+/* v110: the panel is the same size and place on every page (centred, like on a company page); it used to dock to the
+   side on the Screener and Stress test */

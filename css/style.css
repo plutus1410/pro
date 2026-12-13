@@ -1289,3 +1289,19 @@ body.on-home .foot p + p { margin-top: 2px; }
 :root[data-theme="dark"] { --dome-bg: #2447C4; --dome-1: #0F1F66; --dome-2: #9DB8FF; --dome-3: #FFFFFF; }
 .pl-coin .pl-dbg { fill: var(--dome-bg); } .pl-coin .pl-d1 { fill: var(--dome-1); } .pl-coin .pl-d2 { fill: var(--dome-2); } .pl-coin .pl-d3 { fill: var(--dome-3); }
 :root[data-theme="dark"] .hb-orb.pl-coin, :root[data-theme="dark"] .brand-orb.pl-coin { filter: none; }
+
+/* ======================================================================================================
+   v110 — opening splash: the Dome logo builds itself. The disc appears, then each dome rises from the base line like
+   the sun coming up — outer (the price), middle (the numbers), the bright core (the full story) — then the name.
+   ====================================================================================================== */
+.splash .sp-orb, .splash .sp-line { display: none; }
+.sp-core { gap: 16px; }
+.sp-logo { width: 104px; height: 104px; overflow: visible; }
+.sp-disc { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(.6); animation: spDisc .5s cubic-bezier(.2, .9, .3, 1.15) .05s forwards; }
+.sp-dome { transform-box: fill-box; transform: translateY(105%); animation: spRise .55s cubic-bezier(.2, .85, .25, 1.08) forwards; }
+.sp-d1 { animation-delay: .35s; } .sp-d2 { animation-delay: .62s; } .sp-d3 { animation-delay: .89s; }
+.splash .sp-word { font-size: 30px; font-weight: 700; letter-spacing: -.01em; padding-left: 0; gap: 0; color: var(--hi); opacity: 0; transform: translateY(8px); animation: spIn .5s cubic-bezier(.2, .8, .2, 1) 1.15s forwards; }
+:root:not([data-theme="dark"]) .splash .sp-word { font-weight: 700; }
+@keyframes spDisc { to { opacity: 1; transform: none; } }
+@keyframes spRise { to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-disc, .sp-dome, .splash .sp-word { animation: none; opacity: 1; transform: none; } }
