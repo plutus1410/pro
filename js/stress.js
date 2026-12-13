@@ -759,7 +759,7 @@
       <section class="sd-hero" id="sd-zone" data-sec="zone" aria-labelledby="sdZoneH">
         <div class="sd-zone lv${z.level}">
           ${gaugeSVG(z.score, z.level)}
-          <div class="sd-zone-t"><span class="sd-k">Current stress zone</span><h2 id="sdZoneH" style="color:${ZCOL[z.level]}">${z.zone} <span class="sd-zs">${Math.round(z.score)}<small>/100</small></span></h2><p>${ZTXT[z.zone]}</p></div>
+          <div class="sd-zone-t"><span class="sd-k">Current stress zone</span><h2 id="sdZoneH" style="--zc:${ZCOL[z.level]}">${z.zone} <span class="sd-zs">${Math.round(z.score)}<small>/100</small></span></h2><p>${ZTXT[z.zone]}</p></div>
         </div>
         <div class="sd-hero-r">
           <div class="sd-hero-nums">
