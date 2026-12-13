@@ -13,6 +13,29 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v112 — one corner radius, and a design check of every page
+- **Corner radius: one scale, used everywhere** (in `css/style.css`; there were 17 different values before):
+  - `--r-xs` 4px: chart bars, tags, ticks;
+  - `--r-sm` 8px: buttons, inputs, menu rows, small chips;
+  - `--r-md` 12px: cards, tiles, dropdowns, popovers;
+  - `--r-lg` 16px: dialogs, panels, hero blocks, phone sheets;
+  - pills (999px) and circles (50%) are unchanged.
+  - Every `border-radius` in every CSS file now uses these. Company-page cards (4px) and Stress-test and Screener cards (12–22px) now match, and the floating section-tab bar gets card corners.
+- **Design check** of Home, a company page, the Screener, the Stress test and Compare, on desktop and phone, in light and dark mode, measured in the browser:
+  - **Colour contrast: zero failures now** (from up to 12 per page).
+    - The light grey text colour `--dim` was 2.9:1 in light mode and 3.1:1 in dark mode. It is now 4.6:1 and 5.6:1.
+    - The light-mode amber `--warn` and green `--good` text were deepened to 4.6:1 and 4.8:1.
+    - Gold text in light mode (the small headings, the "Value" tags) uses a deeper gold, `--accent-2-text`. Gold icons are unchanged.
+    - The stress-zone headline ("Elevated") is mixed a little towards black in light mode; the gauge keeps its colours.
+  - **Text sizes: one scale.** 11 · 12 · 13 · 14 · 15 · 16 · 18 · 20 · 22 px, then display sizes. Nothing is smaller than 11px (there was text at 9–10.5px). The in-between sizes (11.5, 12.5, 13.5, 14.5, 17, 19…) were rounded onto the scale. The navbar keeps its 12.5px.
+  - **Tap targets on touch screens:**
+    - text links, ⓘ icons and × buttons get larger invisible tap areas, about 40–48px;
+    - toggles, segment buttons, chips and sliders are at least 32–36px tall;
+    - mouse users see no change.
+  - **Keyboard focus:** one visible focus ring site-wide as a fallback for any control that didn't draw its own.
+  - One font family, no sideways scrolling, and the one-line footer still fits on desktop and tablet.
+- New file `css/polish.css` (loaded last): the site-wide focus, touch and contrast rules. Assets `?v=145`, cache `plutus-v145`.
+
 ### What changed in v111 — slower logo build, smooth page changes
 - **Loading screen:** the logo builds more slowly:
   - the disc;
