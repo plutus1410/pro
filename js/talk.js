@@ -576,6 +576,14 @@ registerProcessor("pcm-tap", PcmTap);`;
       start, preload, warm,
       stop: () => end('stopped'),
       nudge: (text) => { if (ws && ws.readyState === 1 && ready && !ending && text) ws.send(JSON.stringify({ realtimeInput: { text: String(text).slice(0, 300) } })); },
+      // v110: a typed question during a voice conversation — sent as the visitor's turn; Plutus answers it out loud.
+      // Stops the welcome and anything Plutus is still saying, like speaking over it would. Returns false if not connected.
+      say: (text) => {
+        const t = String(text || '').trim().slice(0, 1000);
+        if (!t || !ws || ws.readyState !== 1 || !ready || ending) return false;
+        try { if (introPlaying) stopIntro(); interrupt(); } catch (e) { /* nothing playing */ }
+        touch(); ws.send(JSON.stringify({ realtimeInput: { text: t } })); return true;
+      },
       skipIntro: () => { try { introPlaying = false; if (introWake) introWake(); if (introStop) introStop(); interrupt(); } catch (e) { /* done */ } },
       setMuted: (m) => { muted = !!m; if (!muted) touch(); if (muted && ws && ws.readyState === 1) ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); },
       get muted() { return muted; },

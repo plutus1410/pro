@@ -1925,7 +1925,12 @@
     fab.addEventListener('click', () => (S.open ? minimizePanel() : openPanel(true)));
     ui.minimize.addEventListener('click', minimizePanel);
     ui.close.addEventListener('click', closePanel);
-    ui.form.addEventListener('submit', (e) => { e.preventDefault(); const q = ui.input.value; ui.input.value = ''; ask(q); });
+    ui.form.addEventListener('submit', (e) => {
+      e.preventDefault(); const q = ui.input.value.replace(/\s+/g, ' ').trim(); if (!q) return;
+      // v110: typing works during a voice conversation too — the question goes into the live session and Plutus answers out loud
+      if (L.on && L.talk && L.talk.say && L.talk.say(q)) { ui.input.value = ''; addUser(q); if (window.PlutusTrack) window.PlutusTrack('ask_text', S.page === 'stock' ? (S.sym || 'stock') : (S.page || '')); return; }
+      ui.input.value = ''; ask(q);
+    });
     ui.mic.addEventListener('click', startListening);
     ui.orbBtn.addEventListener('click', () => { if (L.on) { if (L.state === 'intro') L.talk.skipIntro(); else setLiveMuted(!L.muted); return; } if (S.speaking) stopSpeaking(); else if (S.listening) stopListening(); else if (!S.busy) startListening(); });
     Orb.mount(ui.canvas); setOrb();
@@ -2365,6 +2370,7 @@
     if (window.PlutusTrack) window.PlutusTrack('ask_voice', S.page === 'stock' ? (S.sym || 'stock') : (S.page || ''));
     L.on = true; L.els.clear(); L.done.clear(); L.sources = []; L.turn = []; L.muted = false; L.slow = false;
     ui.panel.dataset.live = '1'; ui.stage.classList.remove('compact');
+    ui.input.dataset.ph = ui.input.placeholder; ui.input.placeholder = 'Or type your question — Plutus answers out loud…';
     addBotNote('Live conversation — just talk. You can interrupt me any time.');
     if (!onPage() && !S.report && !S.pollTimer) ensureReport();
     syncLive();
@@ -2452,6 +2458,7 @@
     if (!L.on) return;
     finishLiveLines();
     L.on = false; L.state = 'idle'; delete ui.panel.dataset.live;
+    if (ui.input.dataset.ph) { ui.input.placeholder = ui.input.dataset.ph; delete ui.input.dataset.ph; }
     const why = { idle: 'The live conversation ended — nobody spoke for 45 seconds. Tap “Talk to Plutus” to start again.', time: 'That’s the 8-minute limit for one live conversation. Tap “Talk to Plutus” to start another.',
       closed: 'The live connection dropped. Tap “Talk to Plutus” to reconnect.', goaway: 'The live connection was closed by the server. Tap “Talk to Plutus” to reconnect.', stopped: 'Live conversation ended.' }[e && e.reason];
     if (why) addBotNote(why);
