@@ -13,6 +13,12 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v110 — logo loading screen, typing during voice, one panel size
+- **Loading screen:** the Dome logo builds itself. The navy disc appears, then the three domes rise from the base line one at a time: outer (the price), middle (the numbers), the bright core (the full story). Then the name "Plutus" fades in. It takes about 1.6 s and only shows on the home page. With reduced motion turned on, the finished logo shows straight away.
+- **Ask Plutus: type during a voice conversation.** The text box stays visible while voice is on, with the placeholder "Or type your question — Plutus answers out loud…". A typed question stops whatever Plutus is saying, goes into the same live conversation, and is answered out loud. Before, you had to press End first. The mic and language buttons step aside while voice is on.
+- **Ask Plutus is the same size everywhere:** centred and full-size on the Screener and Stress test, like on company pages. It used to dock as a narrow panel at the side on desktop and a shorter sheet on phones.
+- Assets `?v=143`, cache `plutus-v143`.
+
 ### What changed in v109 — visitor tracking without sign-in
 - **The Google sign-in from v108 is gone.** No sign-in screen, no account menu, no avatar; the site opens straight away as before v108. The Worker no longer asks for a session anywhere.
 - **Visitors are counted anonymously instead.**
