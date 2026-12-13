@@ -1305,3 +1305,15 @@ body.on-home .foot p + p { margin-top: 2px; }
 @keyframes spDisc { to { opacity: 1; transform: none; } }
 @keyframes spRise { to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sp-disc, .sp-dome, .splash .sp-word { animation: none; opacity: 1; transform: none; } }
+/* v111: the build is a little slower — disc, then the three domes about 0.45 s apart, then the name; about 2.7 s in all */
+.sp-disc { animation: spDisc .75s cubic-bezier(.2, .9, .3, 1.12) .1s forwards; }
+.sp-dome { animation: spRise .85s cubic-bezier(.2, .85, .25, 1.06) forwards; }
+.sp-d1 { animation-delay: .6s; } .sp-d2 { animation-delay: 1.05s; } .sp-d3 { animation-delay: 1.5s; }
+.splash .sp-word { animation: spIn .7s cubic-bezier(.2, .8, .2, 1) 2.0s forwards; }
+.splash { transition: opacity .55s ease, visibility 0s linear .55s; }
+@media (prefers-reduced-motion: reduce) { .sp-disc, .sp-dome, .splash .sp-word { animation: none; opacity: 1; transform: none; } }
+
+/* v111: moving between pages — the new page fades in softly (opacity only, so fixed bars inside a page never shift) */
+.view-in { animation: viewIn .38s ease-out both; }
+@keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .view-in { animation: none; } }
