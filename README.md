@@ -13,6 +13,16 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v111 — slower logo build, smooth page changes
+- **Loading screen:** the logo builds more slowly:
+  - the disc;
+  - then the three domes, about 0.45 s apart;
+  - then the name, about 2.7 s in all.
+  - The screen stays until the whole build has played, plus a short pause on the finished logo, about 3.2 s from when it appears. It is timed from the moment the splash shows (not from when the page was requested), so a slow connection can't cut the animation short.
+  - It shows when the site is opened or reloaded on the home page.
+- **Page changes:** moving between Home, a company page, the Screener, the Stress test and Compare now fades the new page in (0.38 s). It's opacity only, so fixed bars such as the Stress test's run bar don't jump. It's off for visitors who ask their device for reduced motion.
+- Assets `?v=144`, cache `plutus-v144`.
+
 ### What changed in v110 — logo loading screen, typing during voice, one panel size
 - **Loading screen:** the Dome logo builds itself. The navy disc appears, then the three domes rise from the base line one at a time: outer (the price), middle (the numbers), the bright core (the full story). Then the name "Plutus" fades in. It takes about 1.6 s and only shows on the home page. With reduced motion turned on, the finished logo shows straight away.
 - **Ask Plutus: type during a voice conversation.** The text box stays visible while voice is on, with the placeholder "Or type your question — Plutus answers out loud…". A typed question stops whatever Plutus is saying, goes into the same live conversation, and is answered out loud. Before, you had to press End first. The mic and language buttons step aside while voice is on.

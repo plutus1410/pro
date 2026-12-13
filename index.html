@@ -9,23 +9,23 @@
     <!-- theme: light by default; a saved choice (the toggle in the top bar) wins. Runs before the CSS so the page never flashes the wrong theme. -->
     <script>(function(){var t='light';try{t=sessionStorage.getItem('plutus.theme.v2')==='dark'?'dark':'light';localStorage.removeItem('plutus.theme.v1');}catch(e){}document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#02070a':'#f6f3ec');})();</script>
     <!-- PWA: installable web app -->
-    <link rel="manifest" href="manifest.webmanifest?v=143" />
+    <link rel="manifest" href="manifest.webmanifest?v=144" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Plutus" />
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=143" />
-    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=143" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=144" />
+    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=144" />
     <!-- catch the browser's install event as early as possible (it can fire before js/pwa.js has loaded) -->
     <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__plutusInstallEvt=e;try{window.dispatchEvent(new Event('plutus:installready'));}catch(x){}});</script>
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=143" />
-  <link rel="stylesheet" href="css/style.css?v=143" />
-  <link rel="stylesheet" href="css/news.css?v=143" />
-    <link rel="stylesheet" href="css/pwa.css?v=143" />
-    <link rel="stylesheet" href="css/voice.css?v=143" />
-    <link rel="stylesheet" href="css/compare.css?v=143" />
-    <link rel="stylesheet" href="css/screen.css?v=143" />
-    <link rel="stylesheet" href="css/stress.css?v=143" />
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=144" />
+  <link rel="stylesheet" href="css/style.css?v=144" />
+  <link rel="stylesheet" href="css/news.css?v=144" />
+    <link rel="stylesheet" href="css/pwa.css?v=144" />
+    <link rel="stylesheet" href="css/voice.css?v=144" />
+    <link rel="stylesheet" href="css/compare.css?v=144" />
+    <link rel="stylesheet" href="css/screen.css?v=144" />
+    <link rel="stylesheet" href="css/stress.css?v=144" />
 </head>
 <body>
   <!-- v77: the Spark Coin logo's gradient, defined once and used by every copy of the logo on the page -->
@@ -46,7 +46,7 @@
       <div class="sp-word">Plutus</div>
     </div>
   </div>
-  <script>(function(){var home=!/^#\/(s|compare|screen|stress)(\/|$)/.test(location.hash);var sp=document.getElementById('splash');if(home){document.body.classList.add('on-home','splashing');}else if(sp){sp.remove();}})();</script>
+  <script>(function(){window.__spT0=Date.now();var home=!/^#\/(s|compare|screen|stress)(\/|$)/.test(location.hash);var sp=document.getElementById('splash');if(home){document.body.classList.add('on-home','splashing');}else if(sp){sp.remove();}})();</script>
   <div class="stars" aria-hidden="true"></div>
 
   <!-- ======================= TOP BAR (fixed) ======================= -->
@@ -144,35 +144,35 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
-  <script src="js/config.js?v=143"></script>
-  <script src="js/track.js?v=143"></script>
-  <script src="js/companies.js?v=143"></script>
-  <script src="js/analysis.js?v=143"></script>
-  <script src="js/screener.js?v=143"></script>
-  <script src="js/app.js?v=143"></script>
-  <script src="js/news.js?v=143"></script>
-    <script src="js/pwa.js?v=143"></script>
-    <script src="js/concall.js?v=143"></script>
-    <script src="js/talk.js?v=143"></script>
-    <script src="js/voice.js?v=143"></script>
-    <script src="js/compare.js?v=143"></script>
-    <script src="js/sectors.js?v=143"></script>
-    <script src="js/screen.js?v=143"></script>
-    <script src="js/stress-engine.js?v=143"></script>
-    <script src="js/stress-anim.js?v=143"></script>
-    <script src="js/stress.js?v=143"></script>
-    <script src="js/ticker.js?v=143"></script>
-    <script src="js/menu.js?v=143"></script>
+  <script src="js/config.js?v=144"></script>
+  <script src="js/track.js?v=144"></script>
+  <script src="js/companies.js?v=144"></script>
+  <script src="js/analysis.js?v=144"></script>
+  <script src="js/screener.js?v=144"></script>
+  <script src="js/app.js?v=144"></script>
+  <script src="js/news.js?v=144"></script>
+    <script src="js/pwa.js?v=144"></script>
+    <script src="js/concall.js?v=144"></script>
+    <script src="js/talk.js?v=144"></script>
+    <script src="js/voice.js?v=144"></script>
+    <script src="js/compare.js?v=144"></script>
+    <script src="js/sectors.js?v=144"></script>
+    <script src="js/screen.js?v=144"></script>
+    <script src="js/stress-engine.js?v=144"></script>
+    <script src="js/stress-anim.js?v=144"></script>
+    <script src="js/stress.js?v=144"></script>
+    <script src="js/ticker.js?v=144"></script>
+    <script src="js/menu.js?v=144"></script>
     <script>
-      // v12: keep the splash on screen until the logo has built (about 1.6 s), then fade it out
+      // v12: keep the splash on screen until the logo has built (about 2.7 s) plus a short pause, then fade it out
       (function () {
         var sp = document.getElementById('splash'); if (!sp) return;
-        var t0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
+        var t0 = window.__spT0 || Date.now();   // v111: timed from when the splash appeared, so the whole animation is always seen
         function hide() {
           setTimeout(function () {
             sp.classList.add('out'); document.body.classList.remove('splashing');
             setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 450);
-          }, Math.max(0, 1600 - (Date.now() - t0)));   // v110: long enough for the logo to finish building
+          }, Math.max(0, 3200 - (Date.now() - t0)));   // v111: the logo builds in about 2.7 s, then a short pause on the finished logo
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide); else hide();
       })();
