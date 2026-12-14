@@ -13,6 +13,40 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v114 — business metrics: a balanced amount
+- v113 went all in (36 passages, 20–40 metrics). v114 settles in the middle:
+
+  | | v95 | v113 | **v114** |
+  |---|---|---|---|
+  | Passages read | 14 | 36 | **24**: 10 presentation · 10 annual report · 4 con call, then the best of the rest |
+  | Metrics asked for | 5–10 | 20–40 | **12–20**, the ones that best show how the business is doing |
+  | Most kept | 10 | 48 | **24** |
+  | Cards shown before "Show all" | all | 12 | **8** |
+  | AI answer budget | 4,000 | 8,000 | **5,000** tokens (Gemini 6,000) |
+
+- v113's smarter choice of passages stays. The business sections of the annual report (MD&A, Directors' Report, highlights) are preferred over the accounts, and the wider word list stays too.
+- The request is about a third smaller than v113's, so it is quicker and more likely to fit the free AI tiers.
+- Lists are made again with these rules: saved lists are now marked `k3:`; the edge cache is `kpis4`, and browser copies `plutus.bm.v4`.
+- Assets `?v=147`, cache `plutus-v147`. **Redeploy the Worker.**
+
+### What changed in v113 — many more business metrics
+- **More of the documents are read.** Up to 36 passages of about 1,700 characters each, sent to the Worker (it now accepts 40). Before: 14 passages of 1,400.
+  - Each kind of document gets a fair share first: up to 14 from the investor presentation, 14 from the annual report and 8 from con calls. The best of the rest fill the remaining places. A company with only an annual report gets all 36 from it.
+  - Passages are weighted by the part of the report they come from:
+    - the business review sections score higher: Management Discussion & Analysis ×2.2, Directors' Report ×1.6, the opening pages (highlights, chairman's letter) ×1.3;
+    - the accounts score lower: notes, cash flow, balance sheet and auditor's report ×0.15; governance and AGM notice ×0.2; BRSR ×0.5.
+  - The count of numbers in a passage is capped at 20, so tables of zeros no longer win.
+  - More words mark a passage as a metrics passage: clients, top-10 share, segment and geography mix, capex, working-capital days, R&D pipeline, beds, premium, credit cost, guidance and more.
+- **The AI is asked for every distinct metric (aiming for 20–40)**, not 5–10:
+  - operating KPIs, people, mix and client concentration;
+  - segment-level revenue and margins;
+  - efficiency and capital use;
+  - stated guidance and targets.
+  - Company-wide totals (revenue, profit, EPS, overall margin) stay out, as they are shown elsewhere. It has a larger answer budget (8,000–9,000 tokens), and the Worker keeps up to 48 metrics (was 10). Every figure is still checked against the quoted line.
+- **On the page:** the first 12 metric cards, then "Show all N metrics →" and "Show fewer ←". The note under the cards says how many were found.
+- **Existing metric lists are replaced:** each company's metrics are made again with the new rules the next time someone opens it. Saved lists are now marked `k2:`; the edge cache is `kpis3`, and browser copies `plutus.bm.v3`. The first visit takes a little longer, because the AI reads much more. The longer request may not fit Groq's free-tier limit; when it doesn't, the Worker moves on to the next provider (Gemini) by itself.
+- Assets `?v=146`, cache `plutus-v146`. **Redeploy the Worker.**
+
 ### What changed in v112 — one corner radius, and a design check of every page
 - **Corner radius: one scale, used everywhere** (in `css/style.css`; there were 17 different values before):
   - `--r-xs` 4px: chart bars, tags, ticks;
