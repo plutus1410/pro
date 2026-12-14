@@ -47,3 +47,8 @@
 /* the section-tab bar on company pages and the Stress test floats like a card, so it gets the card corners */
 .secnav { border-radius: var(--r-md); }
 .secnav .sn-track { border-radius: inherit; }
+
+/* v113/v114: Business Metrics — the first 8 cards, then "Show all N metrics →" (same look as the Screener's Show more) */
+.bm-grid:not(.bm-all) .bm-card.bm-extra { display: none; }
+.bm-grid.bm-all .bm-card.bm-extra { animation: sxIn .25s ease both; }
+.bm-more { display: flex; margin: 16px auto 4px; }
