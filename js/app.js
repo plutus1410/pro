@@ -1475,22 +1475,35 @@
      Read from the documents Ask Plutus prepares (latest investor presentation, con calls, annual report). The browser picks
      the passages densest with numbers and KPI words; the Worker's /kpis picks the metrics and keeps a figure only when it
      appears word for word in the passage it cites. One result per company and document set, cached by the Worker. */
-  const BM_KEY = 'plutus.bm.v2:'; // v95: v2 drops copies saved before the metrics were kept for good
-  const BM_WORDS = /\b(arpu|subscribers?|customers?|users?|mau|dau|transacting|orders?|order book|order inflow|book[- ]to[- ]bill|tcv|deal wins?|headcount|employees|attrition|utili[sz]ation|volumes?|tonnes?|mt\b|mtpa|units?|realisation|realization|capacity|plants?|stores?|outlets|footfall|sq\.? ?ft|area|same[- ]store|sssg|gmv|gov|take rate|aum|loan book|advances|deposits|casa|nim|gnpa|nnpa|branches|disbursements?|collection efficiency|traffic|data usage|per user|per month|market share|fleet|passengers|load factor|occupancy|revpar|arr|footprint|towers?|homes?|connections|distribution reach|outlets?)\b/i;
+  const BM_KEY = 'plutus.bm.v4:';   // v114: v4 = the balanced list // v95: v2 drops copies saved before the metrics were kept for good
+  const BM_WORDS = /\b(arpu|subscribers?|customers?|users?|mau|dau|transacting|orders?|order book|order inflow|book[- ]to[- ]bill|tcv|deal wins?|headcount|employees|attrition|utili[sz]ation|volumes?|tonnes?|mt\b|mtpa|units?|realisation|realization|capacity|plants?|stores?|outlets|footfall|sq\.? ?ft|area|same[- ]store|sssg|gmv|gov|take rate|aum|loan book|advances|deposits|casa|nim|gnpa|nnpa|branches|disbursements?|collection efficiency|traffic|data usage|per user|per month|market share|fleet|passengers|load factor|occupancy|revpar|arr|footprint|towers?|homes?|connections|distribution reach|outlets?|clients?|top[- ]?(?:5|10|20)|vertical|geograph\w*|segment\w*|mix|share of revenue|contribution|exports?|domestic|international|capex|receivable|inventory days|payable|working capital|days|roce|r&d|pipeline|filings?|anda|approvals?|beds|arpob|premium|ape|vnb|persistency|claims ratio|policies|credit cost|stage 3|provision coverage|guidance|target|ebit margin|segment margin|per tonne|per unit|kwh|mw|gw|energy|water|women|net additions|freshers|dealers|distributors|touch ?points|sku|launches|brands?)\b/i;   // v113: more kinds of business metric
   const BM_NUMS = /\d[\d,]*(?:\.\d+)?\s*(?:%|crore|cr\b|mn\b|million|lakh|bn|billion|k\b|mt\b|units|stores|sq)/gi;
   async function shaHex(t) { try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
+  // v113: many more passages, and a fair share from each kind of document — the investor presentation and the annual report
+  // carry most KPI tables (the annual report's MD&A, segment review and BRSR sections), con calls add the latest numbers
   function bmExcerpts(rep) {
-    const docRank = (c) => (c.doc_type === 'presentation' ? 3 : c.doc_type === 'conference_call' ? 2 : 1) - (Number(c.document_rank) > 1 ? 0.5 : 0);
+    const kind = (c) => c.doc_type || (/presentation|investor/i.test(c.document || '') ? 'presentation' : /call|transcript/i.test(c.document || '') ? 'conference_call' : 'annual_report');   // older files have no doc_type
+    // which part of the document: the business review sections carry the KPIs; the accounts are full of numbers but not KPIs
+    const secWeight = (sec) => { sec = String(sec || '');
+      if (/management discussion|md ?& ?a|business (overview|review|performance|highlights)|operational|segment|chairman|ceo|letter|highlights|key (performance|metrics)|at a glance|performance review/i.test(sec)) return 2.2;
+      if (/directors'? report|board'?s report/i.test(sec)) return 1.6;
+      if (/front matter/i.test(sec)) return 1.3;
+      if (/risk factors/i.test(sec)) return 0.8;
+      if (/sustainab|brsr|esg/i.test(sec)) return 0.5;
+      if (/corporate governance|agm|notice/i.test(sec)) return 0.2;
+      if (/notes to|financial statement|balance sheet|cash flow|income statement|profit (and|&) loss|auditor/i.test(sec)) return 0.15;
+      return 1; };
+    const docRank = (c) => (kind(c) === 'presentation' ? 3 : kind(c) === 'annual_report' ? 2.6 : kind(c) === 'conference_call' ? 1.6 : 1) - (Number(c.document_rank) > 1 ? 0.5 : 0);
     const scored = rep.chunks.map((c, i) => {
       const t = String(c.text || ''), kw = (t.match(new RegExp(BM_WORDS.source, 'gi')) || []).length, nums = (t.match(BM_NUMS) || []).length;
-      return { i, c, s: (kw * 1.4 + nums) * docRank(c) * (/^(Front matter|Notice|Corporate Governance)$/i.test(c.section || '') ? 0.4 : 1) };
+      return { i, c, s: (kw * 2 + Math.min(nums, 20)) * docRank(c) * secWeight(c.section) };
     }).filter((x) => x.s > 3).sort((a, b) => b.s - a.s);
-    const pick = [], perDoc = {};
-    for (const x of scored) {
-      const d = x.c.document || x.c.doc_type; if ((perDoc[d] || 0) >= 6) continue;
-      perDoc[d] = (perDoc[d] || 0) + 1; pick.push(x.c); if (pick.length >= 14) break;
-    }
-    return pick.map((c) => ({ doc: c.document || (c.doc_type === 'annual_report' ? 'Annual report' : c.doc_type), page: Number.isInteger(c.page) ? c.page : null, text: String(c.text).slice(0, 1400), url: '' }));
+    const SHARE = { presentation: 10, annual_report: 10, conference_call: 4 }, TOTAL = 24, PER_DOC = 24;   // v114: balanced (v113 read 36)
+    const pick = [], used = new Set(), perDoc = {}, perType = {};
+    const take = (x) => { const d = x.c.document || x.c.doc_type; if ((perDoc[d] || 0) >= PER_DOC || used.has(x.i)) return false; perDoc[d] = (perDoc[d] || 0) + 1; perType[kind(x.c)] = (perType[kind(x.c)] || 0) + 1; used.add(x.i); pick.push(x); return true; };
+    for (const x of scored) { const cap = SHARE[kind(x.c)] || 4; if ((perType[kind(x.c)] || 0) < cap) take(x); if (pick.length >= TOTAL) break; }   // each kind its share first
+    for (const x of scored) { if (pick.length >= TOTAL) break; take(x); }                                                                                    // then the best of the rest
+    return pick.sort((a, b) => b.s - a.s).map(({ c }) => ({ doc: c.document || (kind(c) === 'annual_report' ? 'Annual report' : kind(c)), page: Number.isInteger(c.page) ? c.page : null, text: String(c.text).slice(0, 1600), url: '' }));
   }
   async function reportFile(sym) {
     const base = String(CFG.REPORTS_PATH || 'data/reports/').replace(/\/?$/, '/'), raw = CFG.REPORTS_RAW ? String(CFG.REPORTS_RAW).replace(/\/?$/, '/') : '';
@@ -1514,7 +1527,7 @@
     // v95: the saved set for this company (data/kpis/<SYMBOL>.json) — the same for every visitor until the documents change
     if (!data) {
       const ex0 = bmExcerpts(rep);
-      const bkey = bundle || (ex0.length ? await shaHex(JSON.stringify(ex0.map(({ doc, page, text }) => ({ doc, page, text })))) : '');
+      const bkey = 'k3:' + (bundle || (ex0.length ? await shaHex(JSON.stringify(ex0.map(({ doc, page, text }) => ({ doc, page, text })))) : ''));   // v113: matches the Worker's k3 lists
       const name = encodeURIComponent(m.symbol.replace(/[^A-Za-z0-9._-]/g, '_'));
       const kbase = String(CFG.KPIS_PATH || 'data/kpis/').replace(/\/?$/, '/');
       const kraw = CFG.REPORTS_RAW ? String(CFG.REPORTS_RAW).replace(/reports\/?$/, 'kpis/') : '';
@@ -1596,9 +1609,20 @@
     };
     // v65: one grid that fills each row before starting the next; the segment is a small label on each card
     const tagged = segs.length > 1 || (segs[0] && segs[0].k);
-    el.innerHTML = `<div class="bm-grid">${segs.map((g) => g.items.map((x) => card(x, tagged ? g.k || 'Company-wide' : '')).join('')).join('')}</div>` +
-      `<p class="bm-note">Picked by AI from the latest investor presentation, con calls and annual report; every figure is checked against the quoted line. As stated by the company — not audited by PLUTUS.</p>`;
-    el.onclick = (e) => { const b = e.target.closest('.bm-ask'); if (b && window.PlutusVoice) window.PlutusVoice.askWhenReady(b.dataset.q); };
+    // v113/v114: the first 8 show, "Show all N metrics →" opens the rest
+    const FIRST = 8, cards = []; segs.forEach((g) => g.items.forEach((x) => cards.push(card(x, tagged ? g.k || 'Company-wide' : ''))));
+    const extra = Math.max(0, cards.length - FIRST);
+    el.innerHTML = `<div class="bm-grid" id="bmGrid">${cards.map((h, i) => (i >= FIRST ? h.replace('<article class="bm-card">', '<article class="bm-card bm-extra">') : h)).join('')}</div>` +
+      (extra ? `<button type="button" class="sx-more bm-more" id="bmMore" aria-expanded="false" aria-controls="bmGrid">Show all ${cards.length} metrics <span aria-hidden="true">→</span></button>` : '') +
+      `<p class="bm-note">${cards.length} metric${cards.length === 1 ? '' : 's'} picked by AI from the latest investor presentation, annual report and con calls; every figure is checked against the quoted line. As stated by the company — not audited by PLUTUS.</p>`;
+    el.onclick = (e) => {
+      const b = e.target.closest('.bm-ask'); if (b && window.PlutusVoice) { window.PlutusVoice.askWhenReady(b.dataset.q); return; }
+      const mo = e.target.closest('#bmMore'); if (!mo) return;
+      const grid = $('#bmGrid'), open = !grid.classList.contains('bm-all');
+      grid.classList.toggle('bm-all', open); mo.setAttribute('aria-expanded', String(open));
+      mo.innerHTML = open ? 'Show fewer <span aria-hidden="true">←</span>' : `Show all ${cards.length} metrics <span aria-hidden="true">→</span>`;
+      if (!open) { const top = grid.getBoundingClientRect().top; if (top < 0) grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    };
   }
 
   async function loadReportFigures(m, my) {
