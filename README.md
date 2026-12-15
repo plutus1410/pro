@@ -13,6 +13,19 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v116 — plutusai address
+- The API Worker now also accepts **https://plutusai.vercel.app**, **https://plutusai.netlify.app** and **https://plutusai.pages.dev**, so the site works on whichever of these you publish to. **Redeploy the Worker.**
+- `.vercelignore` (new) keeps `worker/`, `scripts/`, `tests/`, `.github/` and the docs off the Vercel site.
+- Vercel setup: vercel.com → sign in with GitHub → **Add New → Project** → import `plutus1410/pro` → project name `plutusai` → Framework preset **Other**, no build command, output directory left empty → **Deploy**.
+- Assets `?v=149`, cache `plutus-v149`.
+
+### What changed in v115 — a second, instant address on Cloudflare
+- The site can now also be published at **https://plutus.plutus1410.workers.dev**, straight from this repo. GitHub Pages keeps working as before.
+- `wrangler.jsonc` (new) publishes the repo as a static site named `plutus`. `.assetsignore` (new) keeps `worker/`, `scripts/`, `tests/`, `.github/` and the docs off the public site.
+- The API Worker now also accepts requests from the new address (`ALLOWED_ORIGINS` in `worker/worker.js`). **Redeploy the Worker.**
+- One-time setup in Cloudflare: **Workers & Pages → Create application → From Git repository → Connect GitHub** → pick `plutus1410/pro` → project name `plutus` → build command blank, deploy command `npx wrangler deploy` → Deploy. Every push then redeploys it.
+- Assets `?v=148`, cache `plutus-v148`.
+
 ### What changed in v114 — business metrics: a balanced amount
 - v113 went all in (36 passages, 20–40 metrics). v114 settles in the middle:
 

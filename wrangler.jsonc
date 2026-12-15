@@ -1,0 +1,10 @@
+// v115: publishes this repo as a plain static site on Cloudflare (Workers static assets).
+// Address: https://plutus.plutus1410.workers.dev  (the "name" below + your account's workers.dev subdomain)
+// No code runs here: the API Worker stays separate in worker/worker.js (sparkling-hill-66aa).
+{
+  "name": "plutus",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
