@@ -269,7 +269,8 @@
     // screener's market cap / P/E / yield use its own last price: rescale them to the live price used everywhere else
     const k = isNum(extra.price) && isNum(t.price) && t.price > 0 ? extra.price / t.price : 1;
     const mcap = isNum(t.marketCap) ? t.marketCap * CR * k : null;
-    const pe = isNum(ttmEps) && ttmEps > 0 && isNum(price) ? price / ttmEps : isNum(t.pe) ? t.pe * k : null;
+    // v124: screener's own Stock P/E (market cap ÷ its TTM profit), moved with the live price — the figure screener.in shows
+    const pe = isNum(t.pe) && t.pe > 0 ? t.pe * k : isNum(ttmEps) && ttmEps > 0 && isNum(price) ? price / ttmEps : null;
     const dy = isNum(t.divYield) ? t.divYield / 100 / k : null;
     const sum = { quoteSummary: { result: [{
       price: { longName: p.name || undefined, shortName: p.name || undefined, currency: 'INR', regularMarketPrice: R(price), marketCap: R(mcap), exchangeName: extra.exchange || 'NSE' },
@@ -277,7 +278,8 @@
         fiftyTwoWeekHigh: R(t.high), fiftyTwoWeekLow: R(t.low), beta: R(extra.beta), payoutRatio: R(isNum(lastPayout) ? lastPayout / 100 : null) },
       defaultKeyStatistics: { trailingEps: R(ttmEps), bookValue: R(t.bookValue), priceToBook: R(isNum(price) && isNum(t.bookValue) && t.bookValue > 0 ? price / t.bookValue : null),
         enterpriseValue: undefined },
-      financialData: { financialCurrency: 'INR' },
+      // v124: screener.in's published ROE / ROCE (latest year) — Key Numbers show these as published, not recalculated
+      financialData: { financialCurrency: 'INR', screenerRoe: R(isNum(t.roe) ? t.roe / 100 : null), screenerRoce: R(isNum(t.roce) ? t.roce / 100 : null) },
       assetProfile: { sector: p.sector || p.broadSector || '', industry: p.industry || p.broadIndustry || '', longBusinessSummary: p.summary || '',
         website: p.website || '', country: 'India' }
     }], error: null } };
@@ -302,28 +304,46 @@
   }
   function addSchedules(p, series, sales, cfo, screenerOcf, put) {
     const S = p.sched || {}, pl = p.pl, cf = p.cf;
-    if (pl && S.exp && !p.isBank) {
-      const L = pl.labels;
-      // ₹ crore from the tooltip, else the % of sales the row shows
-      const abs = (rx) => { const a = schedRow(S.exp, rx, L), pc = schedPct(S.exp, rx, L); if (!a && !pc) return null;
-        return L.map((l, i) => (a && isNum(a[i]) ? a[i] : pc && isNum(pc[i]) && isNum(sales[i]) ? pc[i] / 100 * sales[i] : null)); };
-      const mat = abs(/^material cost/i), mfg = abs(/^manufacturing cost/i), emp = abs(/^employee cost/i);
-      const add = (...rows) => (rows.some((r) => !r) ? null : L.map((l, i) => (rows.every((r) => isNum(r[i])) ? rows.reduce((s, r) => s + r[i], 0) : null)));
-      const cands = [mat && add(mat), mat && mfg && add(mat, mfg), mat && emp && add(mat, emp), mat && mfg && emp && add(mat, mfg, emp)].filter(Boolean);
-      const gpOf = (cost) => L.map((l, i) => (isNum(sales[i]) && sales[i] > 0 && isNum(cost[i]) ? (sales[i] - cost[i]) * CR : null));
-      const yGp = series.get('annualGrossProfit');
-      let best = null, bestErr = Infinity;
-      cands.forEach((cost) => {
-        const gp = gpOf(cost); let e = 0, n = 0;
-        pl.dates.forEach((dt, i) => { if (dt && yGp && yGp.has(dt) && isNum(gp[i]) && sales[i] > 0) { e += Math.abs(gp[i] - yGp.get(dt)) / (sales[i] * CR); n++; } });
-        if (n && e / n < bestErr) { bestErr = e / n; best = gp; }
-      });
-      if (!(bestErr <= 0.06)) {   // no Yahoo years to compare, or nothing matched them
-        best = null;
-        const share = mat ? L.map((l, i) => (isNum(mat[i]) && sales[i] > 0 ? mat[i] / sales[i] : null)).filter(isNum) : [];
-        if (bestErr === Infinity && share.length && share.sort((a, b) => a - b)[Math.floor(share.length / 2)] >= 0.05) best = gpOf(mat);
+    /* v123: gross margin is shown only where it can be measured from the filings. Indian companies don't publish a gross
+       profit line, so Yahoo's figure is its own estimate: it is dropped for every screener-backed company. In its place:
+       sales − cost of materials (raw materials consumed + goods bought for resale ± change in stock, from screener.in's
+       expense breakdown) for companies that make or trade goods. Service companies (material cost under 5% of sales) and
+       lenders get no gross margin — there is no accurate way to split their costs into "direct" and "other". */
+    if (pl) {
+      ['annualGrossProfit', 'annualCostOfRevenue'].forEach((t) => series.delete(t));
+      if (S.exp && !p.isBank) {
+        const L = pl.labels;
+        // ₹ crore from the tooltip, else the % of sales the row shows
+        const abs = (rx) => { const a = schedRow(S.exp, rx, L), pc = schedPct(S.exp, rx, L); if (!a && !pc) return null;
+          return L.map((l, i) => (a && isNum(a[i]) ? a[i] : pc && isNum(pc[i]) && isNum(sales[i]) ? pc[i] / 100 * sales[i] : null)); };
+        const mat = abs(/^material cost/i);
+        if (mat) {
+          const sh = L.map((l, i) => (isNum(mat[i]) && sales[i] > 0 ? mat[i] / sales[i] : null)).filter(isNum).sort((x, y) => x - y);
+          if (sh.length) p.serviceCo = sh[Math.floor(sh.length / 2)] < 0.05;   // IT, telecom, platforms, services
+          if (sh.length && !p.serviceCo) pl.dates.forEach((dt, i) => {
+            if (!dt || !isNum(mat[i]) || !(sales[i] > 0)) return;
+            put('annualGrossProfit', dt, (sales[i] - mat[i]) * CR); put('annualCostOfRevenue', dt, mat[i] * CR);
+          });
+        }
       }
-      if (best) pl.dates.forEach((dt, i) => { if (dt && isNum(best[i])) { put('annualGrossProfit', dt, best[i]); put('annualCostOfRevenue', dt, sales[i] * CR - best[i]); } });
+    }
+    // v122: the profit that belongs to the shareholders ("Profit for EPS": after the minority's share) — for ROE
+    if (pl && S.np) {
+      const own = schedPct(S.np, /^profit for eps/i, pl.labels);
+      if (own) pl.dates.forEach((dt, i) => { if (dt && isNum(own[i])) put('annualNetIncomeCommonStockholders', dt, own[i] * CR); });
+    }
+    // v121: receivables, inventory and payables for every balance-sheet year (Yahoo has 4) — debtor / inventory / payable days
+    const bs = p.bs;
+    if (bs && (S.oa || S.ol)) {
+      const L = bs.labels;
+      const rec = schedPct(S.oa, /^trade receivables/i, L), inv = schedPct(S.oa, /^inventories/i, L), cash = schedPct(S.oa, /^cash equivalents/i, L), pay = schedPct(S.ol, /^trade payables/i, L);
+      bs.dates.forEach((dt, i) => {
+        if (!dt) return;
+        if (rec && isNum(rec[i])) put('annualAccountsReceivable', dt, rec[i] * CR);
+        if (inv && isNum(inv[i])) put('annualInventory', dt, inv[i] * CR);
+        if (pay && isNum(pay[i])) put('annualAccountsPayable', dt, pay[i] * CR);
+        if (cash && isNum(cash[i])) put('annualCashAndCashEquivalents', dt, cash[i] * CR);
+      });
     }
     if (cf && S.inv) {
       const L = cf.labels, fa = schedPct(S.inv, /^fixed assets purchased/i, L);   // plain ₹ crore figures, negative

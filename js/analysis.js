@@ -112,6 +112,7 @@
       ebitda, ebit, interest: col('InterestExpense'), taxProvision: col('TaxProvision'), pretaxIncome: col('PretaxIncome'),
       inventory: col('Inventory'), netPPE: col('NetPPE'), cwip: col('ConstructionInProgress'),
       sharesOut: col('OrdinarySharesNumber', 'DilutedAverageShares'), opmS: ratio(opmBase, revenue),
+      niOwners: col('NetIncomeCommonStockholders', 'NetIncome'),   // v122: after the minority's share (screener.in)
       labels: dates.map(labelFn), dates, revenue, netIncome, grossProfit, opIncome, eps, ocf, capex, fcf,
       debt: col('TotalDebt'), equity: col('StockholdersEquity'),
       curAssets: col('CurrentAssets'), curLiab: col('CurrentLiabilities'), totalAssets: col('TotalAssets'),
@@ -208,7 +209,8 @@
     const niLast = lastNum(netIncome), niPrev = prevNum(netIncome);
     const netMargin = lastNum(netMarginS), netMarginPrev = prevNum(netMarginS);
     const eqLast = lastNum(equity), debtLast = lastNum(debt);
-    const roe = isNum(niLast) && isNum(eqLast) && eqLast > 0 ? niLast / eqLast : raw(fd.returnOnEquity);
+    // v124: screener.in's published ROE when there is one (Indian listings), so the figure matches screener.in exactly
+    const roe = isNum(raw(fd.screenerRoe)) ? raw(fd.screenerRoe) : isNum(niLast) && isNum(eqLast) && eqLast > 0 ? niLast / eqLast : raw(fd.returnOnEquity);
     const de = isNum(debtLast) && isNum(eqLast) && eqLast > 0 ? debtLast / eqLast : (isNum(raw(fd.debtToEquity)) ? raw(fd.debtToEquity) / 100 : null);
     const currentRatio = isNum(lastNum(curAssets)) && isNum(lastNum(curLiab)) && lastNum(curLiab) > 0 ? lastNum(curAssets) / lastNum(curLiab) : raw(fd.currentRatio);
     const equityToAssets = isNum(eqLast) && isNum(lastNum(totalAssets)) ? eqLast / lastNum(totalAssets) : null;
@@ -290,7 +292,7 @@
     const xm = {
       ev: raw(ks.enterpriseValue) ?? (sameCur && isNum(marketCap) && isNum(debtLast) ? marketCap + debtLast - (cashLast || 0) : null),
       bookValue: raw(ks.bookValue),
-      roce: isNum(ebitLast) && isNum(capEmployed) && capEmployed > 0 ? ebitLast / capEmployed : null,
+      roce: isNum(raw(fd.screenerRoce)) ? raw(fd.screenerRoce) : isNum(ebitLast) && isNum(capEmployed) && capEmployed > 0 ? ebitLast / capEmployed : null,   // v124: screener.in's published ROCE first
       roic: isNum(ebitLast) && isNum(effectiveTaxRate) && isNum(investedCapital) && investedCapital > 0 ? ebitLast * (1 - effectiveTaxRate) / investedCapital : null,
       roiic, peg, pegGrowth, pegBasis,
       roa: isNum(niLast) && isNum(taLast) && taLast > 0 ? niLast / taLast : raw(fd.returnOnAssets),
@@ -548,8 +550,8 @@
     }
     // v19: quality & risk
     if (m.fscore) {
-      if (m.fscore.score >= 7) add(S, 'Financially strengthening', `Passes ${m.fscore.score} of ${m.fscore.of} Piotroski health tests (profitability, cash, debt, efficiency).`, `F-Score ${m.fscore.score}/9`);
-      else if (m.fscore.score <= 3) add(W, 'Weakening fundamentals', `Passes only ${m.fscore.score} of ${m.fscore.of} Piotroski health tests (profitability, cash, debt, efficiency).`, `F-Score ${m.fscore.score}/9`);
+      if (m.fscore.score >= 7) add(S, 'Financially strengthening', `Passes ${m.fscore.score} of ${m.fscore.of} Piotroski health tests (profitability, cash, debt, efficiency).`, `F-Score ${m.fscore.score}/${m.fscore.of}`);
+      else if (m.fscore.score <= 3) add(W, 'Weakening fundamentals', `Passes only ${m.fscore.score} of ${m.fscore.of} Piotroski health tests (profitability, cash, debt, efficiency).`, `F-Score ${m.fscore.score}/${m.fscore.of}`);
     }
     if (m.zscore && m.zscore.zone === 'distress') add(W, 'Balance-sheet stress signal', `Altman Z-Score of ${m.zscore.z.toFixed(2)} is in the "distress" zone (below ${m.zscore.distress}) — a historical warning sign of financial trouble.`, `Z ${m.zscore.z.toFixed(2)}`);
     if (m.mscore && m.mscore.flag === 'flag') add(W, 'Accounting deserves a closer look', `Beneish M-Score of ${m.mscore.m.toFixed(2)} is above −1.78 — a statistical pattern seen in companies that inflated earnings. It is a prompt to check, not proof.`, `M ${m.mscore.m.toFixed(2)}`);

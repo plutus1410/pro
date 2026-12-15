@@ -31,6 +31,7 @@
   const FILLER_AFTER_MS = 700;      // a search that answers sooner than this needs no filler
   const BARGE = { minLevel: 0.03, ratio: 3, ms: 180 }; // v92: a clear voice for 0.18 s stops the welcome
   const CLIP_WAIT_MS = 4000, INTRO_WAIT_MS = 15000, INTRO_MAX_MS = 30000;
+  const MIC_HINT_MS = 3500, MIC_GIVEUP_MS = 45000;   // v119: the microphone prompt
   const THINK_AFTER_MS = 500, THINK_MAX_MS = 60000, TOOL_STALL_MS = 1800, NO_ANSWER_MS = 7000, SLOW_AFTER_MS = 2500;
   const PING_SECONDS = 15, IDLE_SECONDS = 45, WRAP_UP_SECONDS = 20;
   const VOICES = ['Charon', 'Kore', 'Orus', 'Zephyr', 'Autonoe', 'Umbriel', 'Erinome', 'Laomedeia', 'Schedar', 'Achird', 'Sadachbia'];
@@ -538,8 +539,18 @@ registerProcessor("pcm-tap", PcmTap);`;
         const granting = Promise.resolve(p.brief).then((b) => grantFor(b || {}, lang, style, p.page));
         granting.catch(() => {});
         let mic;
-        try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
-        catch (e) { micOpened(); granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); throw new TalkError('mic', 'the microphone is blocked'); }
+        // v119: on a desktop the browser's microphone prompt is a small box by the address bar, easy to miss (or shown only
+        // as an icon). Say so after a few seconds, and stop waiting after 45 s instead of "Connecting…" for ever.
+        const micReq = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+        let micWaitT = null, micGiveUpT = null, gaveUp = false;
+        const micLate = new Promise((res, rej) => {
+          micWaitT = setTimeout(() => { if (!stale() && o.onMicWait) o.onMicWait(); }, MIC_HINT_MS);
+          micGiveUpT = setTimeout(() => { gaveUp = true; rej(new TalkError('mic_wait', 'no answer to the microphone prompt')); }, MIC_GIVEUP_MS);
+        });
+        micReq.then((st) => { if (gaveUp) try { st.getTracks().forEach((t) => t.stop()); } catch (e) { /* done */ } }, () => {});   // allowed after we stopped waiting: let it go
+        try { mic = await Promise.race([micReq, micLate]); }
+        catch (e) { clearTimeout(micWaitT); clearTimeout(micGiveUpT); micOpened(); granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); if (e instanceof TalkError) throw e; throw new TalkError('mic', 'the microphone is blocked'); }
+        clearTimeout(micWaitT); clearTimeout(micGiveUpT); if (o.onMicWait) o.onMicWait(false);
         micOpened();
         await resumed;
         if (stale()) { try { mic.getTracks().forEach((t) => t.stop()); } catch (e) { /* done */ } granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); return; }

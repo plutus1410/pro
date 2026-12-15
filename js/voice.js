@@ -17,7 +17,7 @@
    v8:
      • patient listening — the mic stays open while you talk and only sends after you pause (Short / Normal / Long, in ⚙);
        tap the mic or the orb to send straight away
-     • Indian English — speech is recognised as en-IN; the HD voice is Sarvam AI's Indian voices (Worker /speak), and the
+     • Indian English — speech is recognised as en-IN; the HD voice is Google Gemini's text-to-speech (Worker /speak; Sarvam until v119), and the
        device fallback prefers the device's Indian-English voices; long answers are read in full, sentence group by group
      • question refining — the Worker (/refine) turns a spoken / vague question into a clear one plus annual-report search
        terms; the passages are searched with those and the visitor sees "Understood as: …"
@@ -38,7 +38,7 @@
      • the reply language: an explicit "answer in Tamil" / "Hindi mein batao" / "en español" (sticks until changed, shown
        above the chat), else the language the question was asked in — any language, not just English / Hindi / Hinglish.
        The Worker (v11) is told the language and reports which one it answered in.
-     • answers are read aloud in their own language: Sarvam's natural voice for English + 10 Indian languages, else the
+     • answers are read aloud in their own language: Gemini's natural voice for English + 10 Indian languages, else the
        device's voice for that language (if it has one).
    v68 — Talk to Plutus: a LIVE voice conversation (Gemini Live through js/talk.js and the Worker's /live-token): talk,
      interrupt, hear the answer in about a second; the guide searches the documents itself (search_report) and can point
@@ -59,13 +59,13 @@
   const HD_ALLOWED = CFG.VOICE_HD !== false;       // set VOICE_HD: false in config.js to use device voices only
   const LANG = String(CFG.VOICE_LANG || 'en-IN');  // speech recognition + preferred device voice (Indian English)
   // wait.v2: the default pause is now Short (1.5 s) for everyone; mic: the language the visitor speaks in (en / hi / hinglish)
-  const K = { speak: 'plutus.voice.speak.v1', engine: 'plutus.voice.engine.v2', hd: 'plutus.voice.hd.v3', dev: 'plutus.voice.dev.v3', devHi: 'plutus.voice.devhi.v1', rate: 'plutus.voice.rate.v2', wait: 'plutus.voice.wait.v2', mic: 'plutus.voice.miclang.v1', ans: 'plutus.voice.answer.v1', scope: 'plutus.voice.scope.v1' };
+  const K = { speak: 'plutus.voice.speak.v1', engine: 'plutus.voice.engine.v2', hd: 'plutus.voice.hd.v4', dev: 'plutus.voice.dev.v3', devHi: 'plutus.voice.devhi.v1', rate: 'plutus.voice.rate.v2', wait: 'plutus.voice.wait.v2', mic: 'plutus.voice.miclang.v1', ans: 'plutus.voice.answer.v1', scope: 'plutus.voice.scope.v1' };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  // Sarvam AI "Bulbul" Indian-English voices, served by the Worker's /speak
-  const HD_VOICES = [['shubh', 'Shubh (male)'], ['aditya', 'Aditya (male)'], ['rahul', 'Rahul (male)'], ['kabir', 'Kabir (male)'],
-    ['priya', 'Priya (female)'], ['ritu', 'Ritu (female)'], ['neha', 'Neha (female)'], ['kavya', 'Kavya (female)'], ['shreya', 'Shreya (female)']];
-  const SAMPLE = 'Namaste, I\u2019m Plutus. This is how I\u2019ll read out the annual report answers for you.';
+  // v120: Gemini text-to-speech voices, served by the Worker's /speak (Charon is also the live conversation's voice)
+  const HD_VOICES = [['charon', 'Charon (male, calm)'], ['orus', 'Orus (male, firm)'], ['iapetus', 'Iapetus (male, clear)'], ['algenib', 'Algenib (male, deep)'], ['puck', 'Puck (male, upbeat)'],
+    ['kore', 'Kore (female, firm)'], ['aoede', 'Aoede (female, light)'], ['leda', 'Leda (female, youthful)'], ['sulafat', 'Sulafat (female, warm)']];
+  const SAMPLE = 'Hello, I\u2019m Plutus. This is how I\u2019ll read out the annual report answers for you.';
   // how long a pause ends your question (after you've started speaking); before the first word Plutus waits FIRST_WORD_MS
   const WAITS = { short: 1500, normal: 2600, long: 4200 };
   const FIRST_WORD_MS = 9000, LISTEN_MAX_MS = 120000;
@@ -115,7 +115,7 @@
     loadToken: 0, pollTimer: null, askAbort: null, sttAbort: null, conversationToken: 0,
     speakOn: store.get(K.speak, '1') !== '0',
     engine: HD_ALLOWED && store.get(K.engine, 'hd') !== 'device' ? 'hd' : 'device',
-    hdVoice: store.get(K.hd, 'shubh'), devVoice: store.get(K.dev, ''), rate: clampRate(store.get(K.rate, '1')),
+    hdVoice: store.get(K.hd, 'charon'), devVoice: store.get(K.dev, ''), rate: clampRate(store.get(K.rate, '1')),
     devVoiceHi: store.get(K.devHi, ''),
     wait: store.get(K.wait, 'short'),
     micLang: store.get(K.mic, 'auto'),    // v11: 'auto' (default) = the Worker's /stt detects the spoken language
@@ -125,13 +125,13 @@
     speakToken: 0, ttsAbort: null, hdResolve: null, hdBlockedUntil: 0, hdNoted: '', audioUrl: null,
     quick: false, scope: ['all', 'ar', 'cc'].includes(store.get(K.scope, 'all')) ? store.get(K.scope, 'all') : 'all', qScope: 'all', listening: false, listen: null, speaking: false, busy: false, phase: '', open: false, greeted: false, pending: null, startMicWhenReady: false
   };
-  if (!HD_VOICES.some((v) => v[0] === S.hdVoice)) S.hdVoice = 'shubh';
+  if (!HD_VOICES.some((v) => v[0] === S.hdVoice)) S.hdVoice = 'charon';
   if (!WAITS[S.wait]) S.wait = 'short';
   let ui = null;
 
   /* ---------------------------------------------------------------- language (v11): any language
      LANGS = the languages offered in the pickers. sr = the browser's speech-recognition locale, v = the voice locale,
-     hd = Sarvam's natural voice can read it (Worker /speak). Any other language still works: typed, or heard by the
+     hd = Gemini's natural voice can read it (Worker /speak). Any other language still works: typed, or heard by the
      Worker's /stt — the answer comes back in it and is read by the device's voice for it, if the device has one.
      How the reply language is chosen, first match wins:
        1. an explicit request — "answer in Tamil", "Hindi mein batao", "en español" — which sticks for the conversation
@@ -1194,7 +1194,7 @@
       // 3. write the answer (history only for follow-ups: a stand-alone question can then be served from the Worker's cache)
       S.phase = 'writing'; setOrb();
       const askBody = (strict) => JSON.stringify({ symbol: S.sym, question, responseStyle, lang: rLang, strict: !!strict, periodNote: pm ? periodNote(pm) : '', refined: { question: refined ? q2 : '', aspects: refined ? refined.aspects : [] }, history,
-        excerpts: excerpts.map((e) => ({ id: e.id, section: e.section, page: e.page, page_kind: e.page_kind, document: e.document, doc_type: e.doc_type, document_date: e.document_date, text: e.text })),
+        excerpts: excerpts.map((e) => ({ id: e.id, section: e.section, page: e.page, page_kind: e.page_kind, document: e.document, doc_type: e.doc_type, document_date: e.document_date, text: fixRupee(e.text) })),
         meta: { company: S.report.company, bundle_id: S.report.bundle_id || '',
           report: { form: rep.form, period_label: rep.period_label, filed: rep.filed, source: rep.source },
           transcripts: (S.report.transcripts || []).slice(0, 8).map((x) => ({ title: x.title, period_label: x.period_label, filed: x.filed, source: x.source, source_id: x.source_id })) } });
@@ -1235,6 +1235,7 @@
     }
   }
   function finishAnswer(j, excerpts, q, lang, responseStyle) {
+    ['spoken', 'detailed', 'understood'].forEach((k) => { if (typeof j[k] === 'string') j[k] = fixRupee(j[k]); });   // v119
     if (!j.style) j.style = responseStyle === 'detailed' ? 'detailed' : 'points';
     renderAnswer(j, excerpts, lang);
     S.history.push({ q, a: String(j.spoken || '').slice(0, 400) });
@@ -1308,7 +1309,7 @@
   }
   // what is read aloud: no citation tags / markdown, and money, years and abbreviations said the way an Indian listener expects
   function speechText(t, lang) {
-    if (lang !== 'en' && lang !== 'hi' && lang !== 'mr') { // other languages: just the clean text (Sarvam / the device voice normalise the rest)
+    if (lang !== 'en' && lang !== 'hi' && lang !== 'mr') { // other languages: just the clean text (Gemini / the device voice normalise the rest)
       return String(t).replace(/\[S\d+\]/g, '').replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim();
     }
     if (lang === 'hi' || lang === 'mr') {
@@ -1359,7 +1360,7 @@
     } catch (e) { audioUnlocked = false; }
   }
   const hdReady = () => S.engine === 'hd' && HD_ALLOWED && !!window.Audio && Date.now() >= S.hdBlockedUntil;
-  // can Sarvam's natural voice read this language? (a Worker older than v11 always reads English, so only English then)
+  // can the natural (Gemini) voice read this language? (a Worker older than v11 always reads English, so only English then)
   const hdCan = (lang) => lang === 'en' || (!!S.caps && S.caps.v >= 11 && !!LL(lang) && !!LL(lang).hd);
 
   async function fetchHD(text, signal, lang) {
@@ -2059,9 +2060,9 @@
     rate.appendChild(rng); el.appendChild(rate);
     let note, warn = false;
     if (S.engine === 'hd') {
-      if (S.hdBlockedUntil === Infinity) { note = 'The natural Indian voice isn’t available right now, so I’m using your device’s voice.'; warn = true; }
+      if (S.hdBlockedUntil === Infinity) { note = 'The natural voice isn’t available right now, so I’m using your device’s voice.'; warn = true; }
       else if (Date.now() < S.hdBlockedUntil) { note = 'The natural voice is resting (daily allowance or a short hiccup). I’m using your device’s voice for now.'; warn = true; }
-      else note = `Natural Indian voices by Sarvam AI (${S.caps && S.caps.v >= 11 ? 'English, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia' : 'English'}), on a daily allowance. Other languages — and anything after the allowance runs out — use your device’s voice.`;
+      else note = `Natural voices by Google Gemini (${S.caps && S.caps.v >= 11 ? 'English, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia' : 'English'}), on a daily allowance. Other languages — and anything after the allowance runs out — use your device’s voice.`;
     } else note = `Uses the voices installed on this device. Indian-English voices (🇮🇳) come first, then the most natural-sounding ones.${hindiVoices().length ? '' : ' This device has no Hindi voice, so Hindi answers may not be read aloud — the Natural (HD) voice speaks Hindi.'}`;
     const n = h('p', 'pv-set-note' + (warn ? ' warn' : ''), note); el.appendChild(n);
     const act = h('div', 'pv-set-actions');
@@ -2079,7 +2080,7 @@
       const ls = L.state, st = ls === 'listening' ? (L.muted ? 'idle' : 'listening') : ls === 'speaking' || ls === 'intro' ? 'speaking' : 'thinking';
       ui.orb.dataset.state = st; ui.fab.dataset.state = st; ui.panel.dataset.state = st; ui.stage.dataset.state = st; Orb.setMood(st);
       const title = { connecting: 'Connecting', intro: 'Hello', listening: L.muted ? 'Muted' : 'Listening', thinking: 'Thinking', speaking: 'Speaking' }[ls] || 'Live';
-      const hint = { connecting: 'Opening the microphone and the live line…', intro: 'Tap the orb to skip', listening: L.muted ? 'Tap the orb to unmute' : 'Just talk — ask anything about this company', thinking: L.slow ? 'Searching the annual report and con calls…' : 'One moment…', speaking: 'Talk any time to interrupt' }[ls] || '';
+      const hint = { connecting: L.micWait ? 'Waiting for you to allow the microphone (see your browser’s prompt), or type below' : 'Opening the microphone and the live line…', intro: 'Tap the orb to skip', listening: L.muted ? 'Tap the orb to unmute' : 'Just talk — ask anything about this company', thinking: L.slow ? 'Searching the annual report and con calls…' : 'One moment…', speaking: 'Talk any time to interrupt' }[ls] || '';
       if (ui.stTitle.textContent !== title) ui.stTitle.textContent = title;
       if (ui.stHint.textContent !== hint) ui.stHint.textContent = hint;
       return;
@@ -2227,6 +2228,9 @@
   }
   /* The displayed answer is point-only by default. If the visitor explicitly asked for detail, it is rendered as
      paragraphs only. The separate SPOKEN field remains voice-friendly and is not duplicated in the chat. */
+  /* v119: many Indian annual reports print the rupee sign with a font that comes out of the PDF as a backtick ("` 89,913 Crores").
+     Shown and spoken as ₹. */
+  function fixRupee(t) { return String(t == null ? '' : t).replace(/`\s?(?=[\d(.])/g, '₹'); }
   function renderAnswer(j, excerpts, lang) {
     lang = lang || 'en';
     const m = h('div', 'pv-msg bot answer');
@@ -2261,7 +2265,7 @@
         const d = h('details', 'pv-src');
         const pg = pageLabel(e.page, e.page_kind);
         d.appendChild(h('summary', null, `S${n} · ${e.document || e.section}${e.document && e.section && e.section !== e.document ? ' · ' + e.section.replace(e.document + ' · ', '') : ''}${pg ? ' · ' + pg : ''}`));
-        const q = h('blockquote', null, e.text.length > 600 ? e.text.slice(0, 600).replace(/\s+\S*$/, '') + '…' : e.text); d.appendChild(q);
+        const et = fixRupee(e.text), q = h('blockquote', null, et.length > 600 ? et.slice(0, 600).replace(/\s+\S*$/, '') + '…' : et); d.appendChild(q);
         srcEls[n] = d; box.appendChild(d);
       });
       srcBox.appendChild(box);
@@ -2328,6 +2332,8 @@
       onState: (st) => { L.state = st; syncLive(); },
       onLevel: (v) => { if (v) Orb.pulse(Math.min(1, v * 9)); },
       onSlow: (v) => { L.slow = v; syncLive(); },
+      // v119: still waiting for the visitor to allow the microphone (desktops show a small prompt by the address bar)
+      onMicWait: (v) => { const was = L.micWait; L.micWait = v !== false; syncLive(); if (L.micWait && !was && !L.micNoted) { L.micNoted = true; addBotNote('Your browser is asking to use the microphone: click “Allow” in the box near the address bar (or the mic icon in the address bar). You can also just type your question below.'); } },
       onTranscript: liveCaptions,
       onTurnComplete: () => setTimeout(finishLiveLines, 60),
       onInterrupted: () => setTimeout(finishLiveLines, 60),
@@ -2368,7 +2374,7 @@
     const t = talker(); if (!t) return;
     stopSpeaking(); abortListening(); unlockAudio();
     if (window.PlutusTrack) window.PlutusTrack('ask_voice', S.page === 'stock' ? (S.sym || 'stock') : (S.page || ''));
-    L.on = true; L.els.clear(); L.done.clear(); L.sources = []; L.turn = []; L.muted = false; L.slow = false;
+    L.on = true; L.els.clear(); L.done.clear(); L.sources = []; L.turn = []; L.muted = false; L.slow = false; L.micWait = false; L.micNoted = false;
     ui.panel.dataset.live = '1'; ui.stage.classList.remove('compact');
     ui.input.dataset.ph = ui.input.placeholder; ui.input.placeholder = 'Or type your question — Plutus answers out loud…';
     addBotNote('Live conversation — just talk. You can interrupt me any time.');
@@ -2469,6 +2475,7 @@
     const when = at && !isNaN(at) ? at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
     const fallback = 'You can still ask with the mic button or by typing.';
     const t = {
+      mic_wait: 'The live conversation didn’t start because the browser is still waiting for permission to use your microphone. Click the mic icon in the address bar, choose “Allow”, then tap “Talk to Plutus” again. ' + fallback,
       mic: 'Live conversation needs your microphone. Allow it from the icon in your browser’s address bar, then tap “Talk to Plutus” again. ' + fallback,
       limit: `You’ve used your live conversations for this ${e && e.scope === 'day' ? 'day' : 'hour'}${when ? ` — more from ${when}` : ''}. ${fallback}`,
       busy: 'Live conversations are full right now (only a few run at once). Try again in a minute. ' + fallback,
@@ -2477,7 +2484,7 @@
     }[code] || 'Live conversation isn’t available just now — switching to the regular voice assistant.';
     addBotNote(t);
     // the old chain (/stt → /ask → /speak) still works: take over with it when the visitor's mic is fine
-    if (!['mic', 'unsupported', 'limit', 'busy', 'off'].includes(code)) setTimeout(() => { if (S.open && !L.on && !S.busy && (S.report || S.quick)) startListening(); }, 400);
+    if (!['mic', 'mic_wait', 'unsupported', 'limit', 'busy', 'off'].includes(code)) setTimeout(() => { if (S.open && !L.on && !S.busy && (S.report || S.quick)) startListening(); }, 400);
   }
   // live captions: one message per spoken turn, updated as the words arrive
   function liveCaptions(lines) {
