@@ -9,22 +9,28 @@ Everything runs on free tiers. After the one-time setup below there is nothing t
 the first time anyone opens the bot for a company, the report is fetched, read and indexed automatically;
 a nightly job picks up newly published reports.
 
+## What's new in v68 — Talk to Plutus (live)
+A live voice conversation (Gemini Live) next to the regular Ask Plutus. Setup: add the Cloudflare Worker secret
+`GEMINI_API_KEY` (Google AI Studio key; `GEMINI_API_KEY_2`…`_5` optional), redeploy `worker/worker.js`, and the
+"Talk to Plutus · LIVE" button appears. Optional Worker variables: `LIVE_MODEL` (default `gemini-3.1-flash-live-preview`),
+`LIVE_HOURLY` (3), `LIVE_DAILY` (10), `LIVE_CONCURRENT` (3), `LIVE_MAX_SECONDS` (480), `LIVE_ENABLED=0` to switch it off.
+Faster start: run the **live-clips** GitHub Action (needs the repo secret `GEMINI_API_KEY`). Never put a key in a file.
+
 ## What's new in v11 — any language
 
 - **Auto-detected speech.** The mic now starts on **🌐 Auto**: the question is recorded and the Worker's new `POST /stt`
   sends it to Groq's free Whisper speech-to-text, which works out the language by itself (about 100 languages).
-  Nothing extra to set up if you already have `GROQ_API_KEY`; `SARVAM_API_KEY` is used as a fallback for Indian languages.
+  Nothing extra to set up if you already have `GROQ_API_KEY`; 
   Without either key the browser's own recognition is used, in the language picked next to the mic.
 - **Answers in the question's language — any language.** The old Worker ignored the language the site sent, so every
   answer came back in English. The v11 Worker tells the AI which language to write in (or to detect it) and reports back
   which one it used. Typed questions in Tamil, Bengali, Marathi, Urdu, Spanish … all work.
 - **"Answer in Tamil."** Say or type "answer in <language>", "Hindi mein batao", "en español" … and Plutus switches
   (it sticks until you say "answer in the same language"; a bar above the chat shows it). ⚙ → *Answer in* sets it too.
-- **Read aloud in that language.** `/speak` now uses Sarvam's voice for English + 10 Indian languages (it was always
+- **Read aloud in that language.** `/speak` now uses the natural voice (Gemini since v120) for English + 10 Indian languages (it was always
   `en-IN`, so Hindi answers were read by the English voice). Other languages use the device's voice for that language.
 - **Deploy:** paste the new `worker/worker.js` into Cloudflare (v11) — that is the one step needed. Optional text
-  variables: `STT_ORDER` (default `groq,sarvam`), `GROQ_STT_MODELS` (default `whisper-large-v3-turbo,whisper-large-v3`),
-  `SARVAM_STT_MODEL` (default `saaras:v3`).
+  variable: `GROQ_STT_MODELS` (default `whisper-large-v3-turbo,whisper-large-v3`); speech is recognised by Groq, then Workers AI.
 
 ## How it works
 
@@ -106,13 +112,12 @@ If the web uploader skips the `.github` folder: **Add file → Create new file**
 | `GITHUB_REF` | Text | `main` (only if your branch has another name) |
 
 3. *(Optional third fallback)* Settings → Bindings → Add → **Workers AI**, variable name `AI`.
-4. *(Recommended — natural Indian voice)* Sign up at **dashboard.sarvam.ai** → API keys → create a key, and add it as a
-   **Secret** named `SARVAM_API_KEY`. Answers are then read out in a natural Indian-English voice — and Hindi / Hinglish answers in a natural Hindi voice (Sarvam AI "Bulbul v3";
-   visitors can pick Shubh, Aditya, Rahul, Kabir, Priya, Ritu, Neha, Kavya or Shreya in ⚙). Sarvam is the one paid piece: new accounts come with free
-   starter credits; check Sarvam's pricing page for the current amount. Without the key, the bot uses the visitor's own
-   device voice, choosing an Indian-English one when the device has it.
-   Optional text variables: `TTS_DAILY_CHARS` (default `150000` — a daily cap on characters sent for speech, to protect your
-   credits), `SARVAM_TTS_MODEL` (default `bulbul:v3`), `SARVAM_SPEAKER` (force one voice for everyone).
+4. *(Natural voice — nothing extra to set up)* Since v120 answers are read aloud by **Google Gemini text-to-speech**, using the
+   same `GEMINI_API_KEY` (and `GEMINI_API_KEY_2` … `_5`) as the live conversation. Visitors can pick Charon (default), Orus,
+   Iapetus, Algenib, Puck, Kore, Aoede, Leda or Sulafat in ⚙. When every key's free TTS quota is used up, the bot uses the
+   visitor's own device voice for an hour, then tries again. Optional text variables: `GEMINI_TTS_VOICE` (default `Charon`),
+   `GEMINI_TTS_MODEL` (tried first), `TTS_ENABLED = 0` (device voice only), `TTS_DAILY_CHARS` (default `150000`, a daily cap
+   on characters sent for speech). Sarvam is no longer used: delete `SARVAM_API_KEY` and any `SARVAM_*` variables.
 4. *(Recommended)* In `worker.js`, set `ALLOWED_ORIGINS = ['https://<user>.github.io']` and redeploy. With a real allow-list, `/ask` and `/prepare` refuse other websites.
 
 ### 5. Go live
@@ -133,7 +138,7 @@ then the bot says hello and offers starter questions.
 * **Hindi & Hinglish (v10).**
   * *Speaking:* the picker next to the mic — **EN · हिंदी · Hinglish** (also in ⚙ → "I'll speak in") — switches speech recognition to Hindi (`hi-IN`), which also understands English words mixed in. The English recognizer used before turned Hindi speech into nonsense English, which is why Hindi questions weren't understood. Until a visitor picks one, the mic follows the language of their typed questions (and starts on Hinglish if their browser language is Hindi).
   * *Answering:* a question typed in Devanagari is answered in Hindi (Devanagari); one typed in Hinglish ("cash flow kyun gira?") in Hinglish (English letters); a spoken one in the language picked for the mic. The report is in English, so Hindi / Hinglish questions always go through the `/refine` step to become an English question + English search words (one small AI call); if that fails, a built-in Hindi→English finance word list (munafa → profit, karz / क़र्ज़ → debt …) is used. The "Understood as" line shows the English reading.
-  * *Reading aloud:* Hindi answers use Sarvam's Hindi voice (`hi-IN`); Hinglish answers come with a Devanagari copy written by the AI, so the Hindi voice pronounces them properly. With the device voice, the best Hindi voice on the device is used (pick it in ⚙); devices without one fall back to the English voice.
+  * *Reading aloud:* Hindi answers use the natural (Gemini) voice in Hindi; Hinglish answers come with a Devanagari copy written by the AI, so the Hindi voice pronounces them properly. With the device voice, the best Hindi voice on the device is used (pick it in ⚙); devices without one fall back to the English voice.
   * Saved answers are kept per language, numbers in Hindi answers are written with 0–9 digits and pass the same number check, and "the report doesn't cover this" is detected in every language (the AI now states ANSWERED: YES / NO).
   * Needs Worker **v10**. With an older Worker, Hindi questions still work but are answered in English.
 * **Understanding the question.** The answer's first line restates the question clearly ("Understood as: …" under the visitor's question), at no extra cost. An optional extra AI step (`VOICE_REFINE: true` in `js/config.js`) also rewrites English questions *before* searching — slightly better for messy speech, but it costs one more AI call per question. Hindi / Hinglish questions always use it.
@@ -145,7 +150,7 @@ then the bot says hello and offers starter questions.
   3. **Skip-ahead.** A service that says "limit reached" is rested for at least 10 minutes (or as long as it asks), so visitors go straight to one that still has allowance instead of waiting.
   (v10: the on-device AI option has been removed. If every cloud service is used up, Plutus says so and asks the visitor to try again later — add more free keys from step 1 to make that rarer.)
   Each visitor is also limited to 8 questions a minute.
-* **Voice output stays free:** without `SARVAM_API_KEY` the answers are read by the device's own (Indian-English where available) voice, which has no limits.
+* **Voice output stays free:** when the Gemini voice quota is used up the answers are read by the device's own (Indian-English where available) voice, which has no limits.
 * **Nightly refresh** (03:00 IST) re-checks reports older than 7 days and retries failed ones after 3 days. It never touches more than 10 companies per night.
 * **Hide it** any time with `VOICE_BOT: false` in `js/config.js`.
 
@@ -162,7 +167,7 @@ then the bot says hello and offers starter questions.
 | Button missing | `VOICE_BOT` is false, `WORKER_URL` is empty, or you are on the home page (it only shows on stock pages) |
 | Hindi questions answered in English | The Worker is older than v10 — paste the new `worker/worker.js` and deploy |
 | "Hindi speech recognition isn't available in this browser" | Use Chrome, Edge or Safari for Hindi speech; typing in Hindi / Hinglish works everywhere |
-| Hindi answers not read aloud | The device has no Hindi voice and `SARVAM_API_KEY` isn't set; add the key (step 4) or install a Hindi voice on the device |
+| Hindi answers not read aloud | The device has no Hindi voice and the Gemini voice is unavailable (quota used up); wait an hour or install a Hindi voice on the device |
 
 ## Status of this build
 Tested here: the report job on a generated 10-K-style HTML filing and a generated PDF (page numbers, a cash-flow table, fiscal-year detection, failure paths, refresh logic); the Worker with simulated AI providers (fallback, number check, rate limits, origin lock, `/prepare`); the panel in a real browser engine (desktop, phone, light, dark) with simulated speech.

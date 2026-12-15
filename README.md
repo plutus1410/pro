@@ -13,6 +13,53 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v125
+- **Balance Sheet and Cash Flow Statement under the Income Statement** (Business Model section), in the same fold-out style.
+  - Balance sheet: the latest one screener.in publishes (the half-year one, e.g. Sep 2026, when it exists, labelled as such) — share capital, reserves, shareholders' equity, deposits (banks), borrowings, other liabilities (with trade payables and minority interest), total; fixed assets, CWIP, investments, other assets (with inventories, trade receivables, cash, loans & advances), total assets; each as % of the total.
+  - Cash flow: the latest year — operating, investing (with capex, fixed assets sold, investments net), financing, net cash flow, and free cash flow (operating − capex); each as % of operating cash flow.
+  - Every line is screener.in's published figure (from the filings) or its own breakdown; the only sums are equity (capital + reserves), net investments and free cash flow. Negatives in brackets. Breakdown lines are indented; zero lines are hidden.
+- Cache `plutus-v158`, assets `?v=158`.
+
+### What changed in v124 — figures match screener.in
+Checked on TCS against screener.in (consolidated):
+- **Key Numbers ROE and ROCE now show screener.in's published figures** (TCS: ROE 51.8%, ROCE 63.0%). Before, Plutus recalculated them (profit ÷ year-end equity; EBIT ÷ (total assets − current liabilities) with Yahoo's current liabilities) and showed 46.1% and 55.6%. They also disagreed with the ROCE in Plutus's own Efficiency chart. Industry medians use the same published figures for every peer.
+- **P/E is screener.in's Stock P/E** (market cap ÷ its TTM profit), moved with the live price (TCS: 17.4×, not 18.4×).
+- **Efficiency & Returns: the yearly ROE and ROA lines (added in v121) are removed for non-financial companies.** screener.in doesn't publish them year by year, and no single formula reproduced its ROE across companies. Banks and lenders keep ROE year by year, exactly as screener.in publishes it.
+- Debtor days, cash conversion cycle, working capital days and ROCE in that chart were already screener.in's own; the TCS inventory and payable days the live site showed (from Yahoo) were the mismatch, fixed in v122 ("not meaningful for a services company", as screener.in leaves them blank).
+- Cache `plutus-v157`, assets `?v=157`.
+
+### What changed in v123 — gross margin only where it can be measured
+- Indian companies don't publish a gross profit line, so Yahoo's "gross profit" for them is Yahoo's own estimate. It is no longer used for any company that has screener.in data.
+- **Companies that make or trade goods:** gross margin = sales − cost of materials (raw materials consumed + goods bought for resale ± change in stock), from screener.in's breakdown of the filed expenses, for every year. One definition, no picking to match Yahoo.
+- **Service companies (material cost under 5% of sales: IT, telecom, platforms) and banks / lenders: no gross margin at all** — not in the Profit Margins chart, the yearly table or the cost breakdown. Their costs can't be split into "direct" and "other" accurately.
+- Knock-on effects, by design: the Piotroski F-Score is out of 8 when gross margin isn't available (the card already shows "x / 8"), and the Beneish M-Score isn't shown for those companies (its formula needs gross margin).
+- Cache `plutus-v156`, assets `?v=156`.
+
+### What changed in v122 — accuracy check of v118–v121
+Checked against screener.in's own published figures for ITC, Maruti, Asian Paints, Sun Pharma, Titan and L&T (12 years each):
+debtor, inventory and payable days worked out by Plutus matched screener's to the day in all 216 values but one (off by 1 day, rounding); capex matched Yahoo's to the crore.
+Fixed from the check:
+- **ROE now uses the shareholders' profit** (screener's "Profit for EPS", after the minority's share), not the group's total profit. Before, ROE was overstated where minorities are large: L&T 18.3% → 15.5%, Reliance 11.0% → 9.2% (screener shows 15.9% and 8.9% on its TTM basis). ROA keeps the total profit over total assets.
+- **Service companies (material cost under 5% of sales: IT, telecom, platforms) show "not meaningful" for inventory and payable days**, as screener does, instead of a figure measured against staff pay; their cash conversion cycle is screener's own.
+- The Profit Margins chart now says what gross margin means (sales minus direct costs: raw materials, and for service companies staff costs too).
+- Cache `plutus-v155`, assets `?v=155`. **Needs the Worker redeployed** (one more breakdown allowed).
+
+### What changed in v121
+- **Efficiency & Returns: 10+ years for every ratio, for every company.** Before, a ratio screener.in leaves blank fell back to Yahoo's 4–5 years: inventory days and days payable for service companies (TCS, Infosys, HCLTech, Bharti, Paytm…), or only 2 years for Wipro. Now receivables, inventory and payables come from screener's balance-sheet breakdown (Other Assets / Other Liabilities) for every year, and a ratio screener doesn't cover is calculated from those (inventory and payables measured against the same direct costs as gross margin). The cash conversion cycle is rebuilt from the parts shown, so it always adds up. Each chart says where its figures come from.
+- **ROE % and ROA % added** to the drop-down (net profit ÷ average equity / average total assets). Banks and other lenders see only ROE and ROA there (working-capital days and ROCE don't apply to a lender); ROE uses screener's published figure.
+- Labels are FY15…FY26 in this chart, like the others. **Needs the Worker redeployed** (two more breakdowns allowed).
+- Cache `plutus-v154`, assets `?v=154`.
+
+### What changed in v120
+- **Sarvam removed; the natural voice is now Google Gemini text-to-speech.** `/speak` uses the same `GEMINI_API_KEY`(s) as the live conversation, trying each key and the Gemini TTS models in turn (the same models the live welcome clips already use), and returns a WAV. Default voice **Charon**, the live guide's own voice, so typed answers and the live conversation sound the same; ⚙ offers 9 Gemini voices. When every key's TTS quota is used up the Worker tells pages to use the device voice for an hour. `SARVAM_API_KEY` and the `SARVAM_*` variables are no longer read: delete them in Cloudflare. **Needs the Worker redeployed.**
+- Cache `plutus-v153`, assets `?v=153`.
+
+### What changed in v119
+- **Ask Plutus no longer sits on "Connecting…" on desktops.** The live conversation waits for the browser's microphone permission; on a desktop that prompt is a small box by the address bar (or only a mic icon) and is easy to miss, so the panel waited for ever. Now, after 3.5 s it says to click "Allow" (or to type instead), and after 45 s with no answer it stops waiting and explains how to allow the mic. Typing questions works throughout.
+- **₹ instead of a backtick in answers.** Many annual reports print the rupee sign in a font that comes out of the PDF as "`" ("` 89,913 Crores"); answers, sources and the spoken text now show and say ₹.
+- **Natural voice out of credit:** when Sarvam answers 402 (no credit left), the Worker remembers it for 6 h and tells pages to use the device voice straight away instead of trying (and failing) on every answer. Needs the Worker redeployed.
+- Cache `plutus-v152`, assets `?v=152`.
+
 ### What changed in v118
 - **Renamed and merged tickers now open the right company.** `js/companies.js` has one shared list (`PLUTUS_RENAMES`) of 33 NSE tickers that changed name, symbol or merged away (e.g. ICICIPRULI → ICICILIFE, LTIM → LTM, AKZOINDIA → JSWDULUX, GUJGASLTD → GUJENERGY, NOVARTIND → EVONILE, TATAMOTORS → TMPV, HDFC → HDFCBANK). An old link (`#/s/ICICIPRULI.NS`) is redirected and a short note explains the change; Compare, typed tickers in the stress test and broker-export imports are switched too. Works for `.NS` and `.BO`; bare US symbols are never touched.
 - **Search list updated:** ICICI Prudential Life is now ICICI Life Insurance (ICICILIFE); added LTM (LTIMindtree), JSW Dulux, Gujarat Energy, Siemens Energy India (ENRIN) and Vedanta Aluminium Metal (VAML). Old names still find them.
