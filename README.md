@@ -13,6 +13,21 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v118
+- **Renamed and merged tickers now open the right company.** `js/companies.js` has one shared list (`PLUTUS_RENAMES`) of 33 NSE tickers that changed name, symbol or merged away (e.g. ICICIPRULI → ICICILIFE, LTIM → LTM, AKZOINDIA → JSWDULUX, GUJGASLTD → GUJENERGY, NOVARTIND → EVONILE, TATAMOTORS → TMPV, HDFC → HDFCBANK). An old link (`#/s/ICICIPRULI.NS`) is redirected and a short note explains the change; Compare, typed tickers in the stress test and broker-export imports are switched too. Works for `.NS` and `.BO`; bare US symbols are never touched.
+- **Search list updated:** ICICI Prudential Life is now ICICI Life Insurance (ICICILIFE); added LTM (LTIMindtree), JSW Dulux, Gujarat Energy, Siemens Energy India (ENRIN) and Vedanta Aluminium Metal (VAML). Old names still find them.
+- **Gross margin and free cash flow now cover every year the P&L covers (FY15 onwards), not just the last 4.** Yahoo has only 4 years of these two lines; screener.in's breakdown of Expenses (material / employee cost) and of investing cash flow (fixed assets purchased) has them all. The Worker serves that breakdown (`/api/company/<id>/schedules/`, only the two parents used, cached 24 h). Gross profit = sales − direct costs, where "direct costs" is whichever of material cost or material + employee cost matches Yahoo's own gross profit in the years both have (a manufacturer's raw materials; an IT company's staff), used for the whole history so there's no step in the chart. Capex = fixed assets purchased, so FCF = operating cash flow − capex (this matches Yahoo's capex exactly). If the breakdown can't be read (or within 6 s), the page uses Yahoo's 4 years as before. Banks are skipped. **Needs the Worker redeployed.**
+- **Key Numbers search also finds the cards already on the page** (the 24 default cards and ones you added), under "On the page" with a "Show card" tag. Picking one opens its tab and highlights the card, e.g. "altman" → Altman Z-Score in Quality & Risk.
+- **No dome outline on the home page:** the old horizon arc behind the search box (it showed for a moment when you came back to the home page) is removed.
+- Cache `plutus-v151`, assets `?v=151`.
+
+### What changed in v117 — Tata Motors shows data again
+- Tata Motors no longer trades as `TATAMOTORS`. After its demerger, NSE renamed it **`TMPV`** (Tata Motors Passenger Vehicles, incl. JLR) on 24 Oct 2025, and the commercial-vehicle business listed separately as **`TMCV`** ("Tata Motors Limited") on 12 Nov 2025. The old ticker has no data any more.
+- Old links (`#/s/TATAMOTORS.NS`, `.BO`) now open the TMPV page, and compare links with the old ticker are switched to TMPV.
+- The "Indian autos" compare preset uses TMPV instead of the dead ticker; logos are set for both TMPV and TMCV.
+- Search already lists both: "tata motors" finds TMPV and TMCV.
+- Assets `?v=150`, cache `plutus-v150`.
+
 ### What changed in v116 — plutusai address
 - The API Worker now also accepts **https://plutusai.vercel.app**, **https://plutusai.netlify.app** and **https://plutusai.pages.dev**, so the site works on whichever of these you publish to. **Redeploy the Worker.**
 - `.vercelignore` (new) keeps `worker/`, `scripts/`, `tests/`, `.github/` and the docs off the Vercel site.
