@@ -34,7 +34,7 @@
     ['Indian IT', 'TCS.NS,INFY.NS,HCLTECH.NS,WIPRO.NS'],
     ['Indian private banks', 'HDFCBANK.NS,ICICIBANK.NS,KOTAKBANK.NS,AXISBANK.NS'],
     ['Indian FMCG', 'HINDUNILVR.NS,ITC.NS,NESTLEIND.NS,BRITANNIA.NS'],
-    ['Indian autos', 'MARUTI.NS,M&M.NS,TATAMOTORS.NS,BAJAJ-AUTO.NS'],
+    ['Indian autos', 'MARUTI.NS,M&M.NS,TMPV.NS,BAJAJ-AUTO.NS'],   // v117: Tata Motors now trades as TMPV
     ['Indian pharma', 'SUNPHARMA.NS,DRREDDY.NS,CIPLA.NS,DIVISLAB.NS']
   ];
 

@@ -246,6 +246,8 @@
     addTable(cf, 'annual', { OperatingCashFlow: (i) => { const v = cr(cfo, i); if (isNum(v)) screenerOcf.add(cf.dates[i]); return v; } });
     // Yahoo's own free cash flow was built on Yahoo's OCF: recompute it from screener's OCF + Yahoo's capex instead
     if (series.has('annualFreeCashFlow')) screenerOcf.forEach((dt) => series.get('annualFreeCashFlow').delete(dt));
+    // v118: gross margin and capex for every year screener has (Yahoo has only the last 4)
+    addSchedules(p, series, sales, cfo, screenerOcf, put);
     // quarters
     const q = p.qr;
     const qs = P(q, 'sales', 'revenue', /^revenue/), qop = P(q, 'operating profit', 'financing profit'), qdep = P(q, 'depreciation');
@@ -280,6 +282,56 @@
         website: p.website || '', country: 'India' }
     }], error: null } };
     return { ts, sum };
+  }
+
+  /* ---------- v118: gross profit and capex from screener's schedules ----------
+     Gross profit = sales − direct costs. Which costs count as direct differs by business (a manufacturer's raw materials;
+     an IT company's staff), so the definition is the one that matches Yahoo's own gross profit in the years both have.
+     With no years to compare, material cost is used when it is a real part of the costs (≥ 5% of sales), else nothing.
+     The whole history then uses that one definition, so the chart has no step where Yahoo's years start. */
+  function schedRow(obj, rx, dates) {
+    if (!obj) return null;
+    const k = Object.keys(obj).find((x) => rx.test(x)); if (!k) return null;
+    const row = obj[k] || {}, tip = row.tooltips || {};
+    return dates.map((label) => { const a = num(tip[label]); if (isNum(a)) return a; return null; });
+  }
+  function schedPct(obj, rx, labels) {
+    if (!obj) return null;
+    const k = Object.keys(obj).find((x) => rx.test(x)); if (!k) return null;
+    return labels.map((l) => num(obj[k][l]));
+  }
+  function addSchedules(p, series, sales, cfo, screenerOcf, put) {
+    const S = p.sched || {}, pl = p.pl, cf = p.cf;
+    if (pl && S.exp && !p.isBank) {
+      const L = pl.labels;
+      // ₹ crore from the tooltip, else the % of sales the row shows
+      const abs = (rx) => { const a = schedRow(S.exp, rx, L), pc = schedPct(S.exp, rx, L); if (!a && !pc) return null;
+        return L.map((l, i) => (a && isNum(a[i]) ? a[i] : pc && isNum(pc[i]) && isNum(sales[i]) ? pc[i] / 100 * sales[i] : null)); };
+      const mat = abs(/^material cost/i), mfg = abs(/^manufacturing cost/i), emp = abs(/^employee cost/i);
+      const add = (...rows) => (rows.some((r) => !r) ? null : L.map((l, i) => (rows.every((r) => isNum(r[i])) ? rows.reduce((s, r) => s + r[i], 0) : null)));
+      const cands = [mat && add(mat), mat && mfg && add(mat, mfg), mat && emp && add(mat, emp), mat && mfg && emp && add(mat, mfg, emp)].filter(Boolean);
+      const gpOf = (cost) => L.map((l, i) => (isNum(sales[i]) && sales[i] > 0 && isNum(cost[i]) ? (sales[i] - cost[i]) * CR : null));
+      const yGp = series.get('annualGrossProfit');
+      let best = null, bestErr = Infinity;
+      cands.forEach((cost) => {
+        const gp = gpOf(cost); let e = 0, n = 0;
+        pl.dates.forEach((dt, i) => { if (dt && yGp && yGp.has(dt) && isNum(gp[i]) && sales[i] > 0) { e += Math.abs(gp[i] - yGp.get(dt)) / (sales[i] * CR); n++; } });
+        if (n && e / n < bestErr) { bestErr = e / n; best = gp; }
+      });
+      if (!(bestErr <= 0.06)) {   // no Yahoo years to compare, or nothing matched them
+        best = null;
+        const share = mat ? L.map((l, i) => (isNum(mat[i]) && sales[i] > 0 ? mat[i] / sales[i] : null)).filter(isNum) : [];
+        if (bestErr === Infinity && share.length && share.sort((a, b) => a - b)[Math.floor(share.length / 2)] >= 0.05) best = gpOf(mat);
+      }
+      if (best) pl.dates.forEach((dt, i) => { if (dt && isNum(best[i])) { put('annualGrossProfit', dt, best[i]); put('annualCostOfRevenue', dt, sales[i] * CR - best[i]); } });
+    }
+    if (cf && S.inv) {
+      const L = cf.labels, fa = schedPct(S.inv, /^fixed assets purchased/i, L);   // plain ₹ crore figures, negative
+      if (fa) cf.dates.forEach((dt, i) => { if (dt && isNum(fa[i])) {
+        put('annualCapitalExpenditure', dt, -Math.abs(fa[i]) * CR);
+        if (series.has('annualFreeCashFlow') && isNum(cfo[i])) series.get('annualFreeCashFlow').delete(dt);
+      } });
+    }
   }
 
   // beta from weekly returns against the Nifty 50 (Yahoo ^NSEI), over the overlapping weeks

@@ -10,6 +10,53 @@
    that isn't listed here can still be found.
    Format: "SYMBOL|Company name|alias; alias; …"
    ============================================================ */
+/* v118: NSE tickers that changed. An old ticker (an old link, a broker export, an old Yahoo result)
+   is switched to today's ticker everywhere a ticker comes in: stock pages, Compare, the stress test.
+   [old, new, why] — sources: NSE circulars on change in name/symbol, mergers and demergers. */
+window.PLUTUS_RENAMES = [
+  ['TATAMOTORS', 'TMPV', 'Tata Motors renamed Tata Motors Passenger Vehicles (24 Oct 2025); trucks and buses now trade as TMCV'],
+  ['ICICIPRULI', 'ICICILIFE', 'ICICI Prudential Life renamed ICICI Life Insurance (23 Oct 2026)'],
+  ['LTIM', 'LTM', 'LTIMindtree changed its symbol to LTM (27 Feb 2026), now LTM Limited'],
+  ['AKZOINDIA', 'JSWDULUX', 'Akzo Nobel India renamed JSW Dulux (15 Apr 2026)'],
+  ['GUJGASLTD', 'GUJENERGY', 'Gujarat Gas renamed Gujarat Energy (1 Jul 2026)'],
+  ['NOVARTIND', 'EVONILE', 'Novartis India renamed Evonile Pharma (4 Nov 2026)'],
+  ['SEQUENT', 'VIYASH', 'Sequent Scientific renamed Viyash Scientific (23 Jan 2026)'],
+  ['MIRCELECTR', 'ONIDA', 'MIRC Electronics renamed Onida Electronics (19 Jun 2026)'],
+  ['JCHAC', 'BOSCH-HCIL', 'Johnson Controls-Hitachi Air Conditioning India changed its symbol (24 Dec 2025)'],
+  ['ZOMATO', 'ETERNAL', 'Zomato renamed Eternal (9 Apr 2025)'],
+  ['SUVENPHAR', 'COHANCE', 'Suven Pharmaceuticals changed its symbol to COHANCE (19 May 2025)'],
+  ['AMIORG', 'ACUTAAS', 'Ami Organics changed its symbol to ACUTAAS (2 Jun 2025)'],
+  ['GLS', 'ALIVUS', 'Glenmark Life Sciences changed its symbol to ALIVUS (20 Jan 2025)'],
+  ['MCDOWELL-N', 'UNITDSPR', 'United Spirits changed its symbol to UNITDSPR'],
+  ['ADANITRANS', 'ADANIENSOL', 'Adani Transmission renamed Adani Energy Solutions'],
+  ['L&TFH', 'LTF', 'L&T Finance Holdings renamed L&T Finance'],
+  ['IBULHSGFIN', 'SAMMAANCAP', 'Indiabulls Housing Finance renamed Sammaan Capital'],
+  ['GMRINFRA', 'GMRAIRPORT', 'GMR Infrastructure renamed GMR Airports'],
+  ['AMARAJABAT', 'ARE&M', 'Amara Raja Batteries renamed Amara Raja Energy & Mobility'],
+  ['WELSPUNIND', 'WELSPUNLIV', 'Welspun India renamed Welspun Living'],
+  ['PHILIPCARB', 'PCBL', 'Phillips Carbon Black renamed PCBL'],
+  ['CADILAHC', 'ZYDUSLIFE', 'Cadila Healthcare renamed Zydus Lifesciences'],
+  ['MOTHERSUMI', 'MOTHERSON', 'Motherson Sumi Systems renamed Samvardhana Motherson International'],
+  ['SRTRANSFIN', 'SHRIRAMFIN', 'Shriram Transport Finance renamed Shriram Finance'],
+  ['PVR', 'PVRINOX', 'PVR renamed PVR INOX after merging with INOX Leisure'],
+  ['ADANIGAS', 'ATGL', 'Adani Gas renamed Adani Total Gas'],
+  ['INFRATEL', 'INDUSTOWER', 'Bharti Infratel renamed Indus Towers'],
+  ['HDFC', 'HDFCBANK', 'HDFC Ltd merged into HDFC Bank (Jul 2023)'],
+  ['MINDTREE', 'LTM', 'Mindtree merged into LTIMindtree, now LTM'],
+  ['TATACOFFEE', 'TATACONSUM', 'Tata Coffee merged into Tata Consumer Products'],
+  ['TATAMETALI', 'TATASTEEL', 'Tata Metaliks merged into Tata Steel'],
+  ['IDFC', 'IDFCFIRSTB', 'IDFC Ltd merged into IDFC First Bank'],
+  ['TV18BRDCST', 'NETWORK18', 'TV18 Broadcast merged into Network18'],
+];
+(function () {
+  const map = {}, why = {};
+  // only Indian tickers (.NS / .BO): a bare symbol may be a US stock
+  window.PLUTUS_RENAMES.forEach(([o, n, w]) => { ['.NS', '.BO'].forEach((x) => { map[o + x] = n + x; why[o + x] = w; }); });
+  // old ticker -> today's ticker (keeps .NS / .BO); anything else comes back unchanged
+  window.plutusRenamed = (s) => { const k = String(s || '').trim().toUpperCase(); return map[k] || s; };
+  window.plutusRenameWhy = (s) => why[String(s || '').trim().toUpperCase()] || '';
+})();
+
 window.PLUTUS_COMPANIES = [
   // ---------------- India (NSE) ----------------
   'RELIANCE.NS|Reliance Industries Limited|ril',
@@ -65,7 +112,12 @@ window.PLUTUS_COMPANIES = [
   'INDUSINDBK.NS|IndusInd Bank Limited|',
   'SBILIFE.NS|SBI Life Insurance Company Limited|',
   'HDFCLIFE.NS|HDFC Life Insurance Company Limited|',
-  'ICICIPRULI.NS|ICICI Prudential Life Insurance Company Limited|',
+  'ICICILIFE.NS|ICICI Life Insurance Limited|icici prudential life; icici pru life; icici prudential; iciciprulif',
+  'LTM.NS|LTM Limited|ltimindtree; lti mindtree; ltim; mindtree',
+  'JSWDULUX.NS|JSW Dulux Limited|akzo nobel; akzo nobel india; dulux',
+  'GUJENERGY.NS|Gujarat Energy Limited|gujarat gas',
+  'ENRIN.NS|Siemens Energy India Limited|siemens energy',
+  'VAML.NS|Vedanta Aluminium Metal Limited|vedanta aluminium; vedanta aluminum',
   'ICICIGI.NS|ICICI Lombard General Insurance Company Limited|icici lombard',
   'SBICARD.NS|SBI Cards and Payment Services Limited|sbi card',
   'LICI.NS|Life Insurance Corporation of India|lic',

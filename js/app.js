@@ -268,7 +268,7 @@
   });
 
   // Company website domains: a few well-known seeds, then looked up from Yahoo and remembered
-  const SEED_DOMAINS = { 'RELIANCE.NS': 'ril.com', 'TCS.NS': 'tcs.com', 'HDFCBANK.NS': 'hdfcbank.com', 'INFY.NS': 'infosys.com', 'TATAMOTORS.NS': 'tatamotors.com', 'ITC.NS': 'itcportal.com', 'BAJFINANCE.NS': 'bajajfinserv.in', 'ICICIBANK.NS': 'icicibank.com' };
+  const SEED_DOMAINS = { 'RELIANCE.NS': 'ril.com', 'TCS.NS': 'tcs.com', 'HDFCBANK.NS': 'hdfcbank.com', 'INFY.NS': 'infosys.com', 'TMPV.NS': 'tatamotors.com', 'TMCV.NS': 'tatamotors.com', 'ITC.NS': 'itcportal.com', 'BAJFINANCE.NS': 'bajajfinserv.in', 'ICICIBANK.NS': 'icicibank.com' };
   const DOM_KEY = 'plutus:dom';
   const domCache = (() => { try { return JSON.parse(localStorage.getItem(DOM_KEY)) || {}; } catch (e) { return {}; } })();
   function saveDom(sym, d) { domCache[sym] = d; try { localStorage.setItem(DOM_KEY, JSON.stringify(domCache)); } catch (e) { /* ignore */ } }
@@ -641,7 +641,13 @@
 
   /* ====================== ROUTING ====================== */
   const HOME_TITLE = document.title; // the title in index.html
+  // v117: tickers that changed after a corporate action. Old links and old searches land on the new symbol.
+  // Tata Motors: NSE renamed TATAMOTORS to TMPV (passenger vehicles) on 24 Oct 2025; the commercial-vehicle
+  // business listed separately as TMCV ("Tata Motors Limited") on 12 Nov 2025.
+  // v118: the full list lives in js/companies.js (window.PLUTUS_RENAMES), shared with Compare and the stress test
+  const renamed = (s) => (window.plutusRenamed ? window.plutusRenamed(s) : s);
   function route() {
+    { const r = location.hash.match(/^#\/s\/(.+)$/); if (r) { const s = decodeURIComponent(r[1]).toUpperCase(); const t = renamed(s); if (t !== s) { const w = window.plutusRenameWhy ? window.plutusRenameWhy(s) : ''; location.replace('#/s/' + encodeURIComponent(t)); if (w) setTimeout(() => showToast(`<span class="tg-t">${esc(s.replace(/\.(NS|BO)$/, ''))} is now <b>${esc(t.replace(/\.(NS|BO)$/, ''))}</b>: ${esc(w)}</span>`), 600); return; } } }
     const m = location.hash.match(/^#\/s\/(.+)$/);
     const cm = location.hash.match(/^#\/compare(?:\/(.*))?$/);
     const sm = location.hash.match(/^#\/screen(?:\/(.*))?$/);
@@ -661,7 +667,7 @@
     if (cm) { // the stock comparison page (js/compare.js)
       loadSeq++; destroyCharts(); closeKpiPop();
       document.title = 'Compare stocks — PLUTUS';
-      const syms = decodeURIComponent(cm[1] || '').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+      const syms = decodeURIComponent(cm[1] || '').split(',').map((x) => renamed(x.trim().toUpperCase())).filter(Boolean);   // v117: renamed tickers
       const cmpChanged = !$('#viewCompare') || $('#viewCompare').classList.contains('hidden');
       showView('compare', !cmpChanged);
       if (window.PlutusCompare) window.PlutusCompare.show(syms);
@@ -723,7 +729,7 @@
         try {
           const html = await fetchText(url);
           const parsed = SC.parse(html);
-          if (parsed.ok) return { url, html, parsed };
+          if (parsed.ok) { await addSchedules(url, parsed); return { url, html, parsed }; }
           if (!first) first = { url, html, parsed };
         } catch (e) { lastErr = e; }
       }
@@ -733,6 +739,18 @@
     p.catch(() => scrMemo.delete(symbol));
     scrMemo.set(symbol, p);
     return p;
+  }
+  /* v118: screener's breakdown of two statement lines, for as many years as the P&L has:
+     Expenses → material / employee cost (gross margin) and Investing cash flow → fixed assets purchased (capex, so free cash flow).
+     Yahoo only has the last 4 years of these. Missing breakdowns are fine: Yahoo's figures are used as before. */
+  async function addSchedules(url, parsed) {
+    if (!parsed.companyId || parsed.isBank) return;
+    const con = /\/consolidated\//.test(url) ? 'true' : '';
+    const one = (parent, section) => fetchText(`https://www.screener.in/api/company/${encodeURIComponent(parsed.companyId)}/schedules/?parent=${encodeURIComponent(parent)}&section=${section}&consolidated=${con}`, /^\s*\{/)
+      .then((t) => JSON.parse(t)).catch(() => null);
+    // never hold the page up for long: after 6 s the stock opens with Yahoo's figures for these two lines
+    const [exp, inv] = await Promise.race([Promise.all([one('Expenses', 'profit-loss'), one('Cash from Investing Activity', 'cash-flow')]), sleep(6000).then(() => [null, null])]);
+    parsed.sched = { exp, inv };
   }
   let niftyP = null;   // the Nifty 50 weekly chart, for beta
   const niftyChart = () => niftyP || (niftyP = Yahoo.chart('^NSEI', '5y', '1wk', { prio: PRIO.side }).catch((e) => { niftyP = null; throw e; }));
@@ -1679,8 +1697,14 @@
     const shown = defaultKpiKeys(state.model);
     const all = Object.keys(XKPI).filter((k) => !have.has(k) && !shown.has(k));
     const hits = all.filter((k) => !nq || norm(XKPI[k].t + ' ' + k).includes(nq) || nq.split(' ').every((w) => norm(XKPI[k].t + ' ' + XKPI[k].what).includes(w)));
+    // v118: a typed search also finds the metrics already on the page (the 24 default cards and ones added earlier) — picking one opens its card
+    const info = (k) => (state.kpiInfo && state.kpiInfo[k]) || XKPI[k] || null;
+    const onPage = nq ? [...shown, ...have].filter((k, i, a) => a.indexOf(k) === i && info(k)).filter((k) => { const d = info(k);
+      return norm(d.t + ' ' + k).includes(nq) || nq.split(' ').every((w) => norm(d.t + ' ' + (d.what || '')).includes(w)); }) : [];
+    const pageHTML = onPage.length ? `<li class="s-head"><span>On the page</span></li>` + onPage.map((k) => `<li role="option" data-add="${k}"><span class="kx-li-ic">${ico(KPI_ICON[k] || 'avg')}</span><span class="s-main"><span class="s-name">${esc(info(k).t)}<span class="kx-here">Show card</span></span><span class="kx-li-d">${esc(info(k).what || '')}</span></span></li>`).join('') : '';
+    if (!hits.length && pageHTML) return pageHTML;
     if (!hits.length) return `<li class="s-info">${have.size === Object.keys(XKPI).length ? 'Every metric is already on the page.' : 'No metric matches — try “growth”, “ratio”, “holding”.'}</li>`;
-    return [0, 1, 2, 3].map((g) => {
+    return pageHTML + [0, 1, 2, 3].map((g) => {
       const ks = hits.filter((k) => XKPI[k].g === g); if (!ks.length) return '';
       return `<li class="s-head"><span>${KPI_CAT[g]}</span></li>` + ks.map((k) => `<li role="option" data-add="${k}"><span class="kx-li-ic">${ico(KPI_ICON[k] || 'avg')}</span><span class="s-main"><span class="s-name">${esc(XKPI[k].t)}</span><span class="kx-li-d">${esc(XKPI[k].what)}</span></span></li>`).join('');
     }).join('');
@@ -1705,7 +1729,17 @@
     const openList = (q) => { const l = list(); l.innerHTML = kpiAddList(q); l.classList.add('open'); input().setAttribute('aria-expanded', 'true'); active = -1; };
     const closeList = () => { const l = list(); if (l) l.classList.remove('open'); const i = input(); if (i) i.setAttribute('aria-expanded', 'false'); };
     const add = (k) => {
-      const ex = loadExtra(); if (!XKPI[k] || ex.includes(k)) return;
+      const ex = loadExtra();
+      // v118: a metric already on the page: open its category and point at its card
+      const gi = KPI_GROUPS.findIndex((g) => groupKeys(g, state.model).includes(k));
+      if (gi >= 0 || ex.includes(k)) {
+        closeList(); const i = input(); if (i) { i.value = ''; i.blur(); }
+        const g = gi >= 0 ? gi : XKPI[k].g, tab = w.querySelector(`.kpi-tab[data-g="${g}"]`); if (tab) tab.click();
+        const c = w.querySelector(`.kpis[data-g="${g}"] .kpi[data-k="${k}"]`) || (k === 'de' ? w.querySelector(`.kpis[data-g="${g}"] .kpi[data-k="eqa"]`) : null);
+        if (c) { c.classList.remove('kx-new'); void c.offsetWidth; c.classList.add('kx-new'); setTimeout(() => c.classList.remove('kx-new'), 1600); c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        return;
+      }
+      if (!XKPI[k]) return;
       ex.push(k); saveExtra(ex); state.kpiTab = XKPI[k].g;
       renderKpiWrap(k);
       showToast(`<span class="tg-t">Added <b>${esc(XKPI[k].t)}</b> to ${KPI_CAT[XKPI[k].g]}</span>`);

@@ -347,7 +347,7 @@
     const add = () => {
       const v = parseFloat(amt.value);
       let it = st.pick;
-      if (!it && q.value.trim()) { const t = q.value.trim().toUpperCase(); if (/^[A-Z0-9&\-.]{2,20}$/.test(t)) it = { s: /\./.test(t) ? t : t + '.NS', n: t }; }
+      if (!it && q.value.trim()) { const t = q.value.trim().toUpperCase(); if (/^[A-Z0-9&\-.]{2,20}$/.test(t)) { const s0 = /\./.test(t) ? t : t + '.NS'; const s1 = window.plutusRenamed ? window.plutusRenamed(s0) : s0; it = { s: s1, n: s1 === s0 ? t : s1.replace(/\.(NS|BO)$/, '') }; } }
       if (!it) return err('Pick a company from the list first.');
       if (!(v > 0)) return err(addMode === 'qty' ? 'Enter how many shares you hold.' : 'Enter the value of this holding.');
       const ex = st.list.find((x) => x.kind === 'eq' && x.s === it.s);
@@ -594,6 +594,7 @@
       if (!sym && name) { const n = name.toLowerCase(); const m = byName.find((u) => String(u.n || '').toLowerCase().startsWith(n.slice(0, 14))); if (m) sym = m.s; }
       if (!sym || /total/i.test(sym)) { skip++; continue; }
       if (!/\./.test(sym)) sym += '.NS';
+      if (window.plutusRenamed) sym = window.plutusRenamed(sym);   // v118: old tickers in broker exports
       const qty = cq >= 0 ? parseFloat(String(r[cq]).replace(/,/g, '')) : NaN, val = cv >= 0 ? parseFloat(String(r[cv]).replace(/[,₹]/g, '')) : NaN;
       const it = isNum(qty) && qty > 0 ? { mode: 'qty', v: qty } : isNum(val) && val > 0 ? { mode: 'amt', v: val } : null;
       if (!it) { skip++; continue; }
