@@ -2869,7 +2869,7 @@
         return `<tr class="${o.strong ? 'fs-strong' : ''}${o.sub ? ' fs-derived' : ''}"><th scope="row">${lab}${info}</th>${cells}</tr>`;
       }).join('');
       return `<div class="fs-st" data-sec="${key}">
-        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore · screener.in, from the company’s filings</span></div>
+        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore</span></div>
         <div class="fs-scroll"><table class="fs-t"><thead><tr><th scope="col"></th>${t.labels.map((l, i) => `<th scope="col"${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       </div>`;
     };
