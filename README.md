@@ -13,6 +13,12 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v127
+- **Statement tables stay even:** screener.in puts a line's explanation in a hidden tooltip inside the label (e.g. "CFO/EBITDA" + "Share of operating profit converting into cash: CFO (before tax) / Operating Profit"). Plutus was reading both as the label, so the long label widened the first column and pushed the years out of line. Now the label is just "CFO/EBITDA", with an (i) that shows screener's explanation on hover / tap.
+- The line-item column has a fixed width (220 px; 150 px on phones) in all three tables, so the years line up from table to table and a long label wraps instead of stretching the column.
+- Lines screener adds under a statement (Free Cash Flow, CFO/EBITDA) are shown in muted italics, as screener shows them.
+- Cache `plutus-v160`, assets `?v=160`.
+
 ### What changed in v126 — statements laid out like screener.in
 - The Income Statement / Balance Sheet / Cash Flow panels (v125) are replaced, for every company with screener.in data, by **Profit & Loss, Balance Sheet and Cash Flows tables laid out the way screener.in shows them**: every year as a column (FY15 onwards, plus TTM, and the latest half-year balance sheet where screener has it), screener's own line items and wording, its totals in bold, the line-item column fixed while the years scroll sideways (latest years in view first), negatives in brackets.
 - **"+" on a line opens its breakdown** (e.g. Sales, Expenses, Other Income, Borrowings, Fixed Assets, Cash from Operating Activity), fetched from screener.in through the Worker on demand and cached; "×" closes it. **Needs the Worker redeployed** (any line's breakdown is now allowed).
