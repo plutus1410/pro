@@ -1318,3 +1318,8 @@ body.on-home .foot p + p { margin-top: 2px; }
 .view-in { animation: viewIn .38s ease-out both; }
 @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .view-in { animation: none; } }
+/* v125: balance sheet and cash-flow statement under the income statement — breakdown lines indented */
+.bm-is-row.bm-is-sub > :first-child { padding-left: 18px; position: relative; color: var(--muted); }
+.bm-is-row.bm-is-sub > :first-child::before { content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 1px; background: var(--line-2, var(--line)); }
+.bm-is-row.bm-is-sub b { font-weight: 500; color: var(--muted); }
+.bm-bs, .bm-cf { margin-top: 14px; }
