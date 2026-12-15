@@ -2863,11 +2863,13 @@
       if (!t || !t.order || !t.order.length) return '';
       const rows = t.order.map((o) => {
         const cells = (t.text[o.key] || []).map((v, i) => `<td${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(bracket(v))}</td>`).join('');
+        // v127: screener's explanation of a line shows as an (i) with a tooltip, not as part of the label
+        const info = o.tip ? `<span class="fs-info" tabindex="0" role="note" aria-label="${esc(o.tip)}" data-tip="${esc(o.tip)}">i</span>` : '';
         const lab = o.parent ? `<button type="button" class="fs-open" data-p="${esc(o.parent)}" data-s="${key}" aria-expanded="false">${esc(o.label)}<span class="fs-plus" aria-hidden="true">+</span></button>` : esc(o.label);
-        return `<tr class="${o.strong ? 'fs-strong' : ''}"><th scope="row">${lab}</th>${cells}</tr>`;
+        return `<tr class="${o.strong ? 'fs-strong' : ''}${o.sub ? ' fs-derived' : ''}"><th scope="row">${lab}${info}</th>${cells}</tr>`;
       }).join('');
       return `<div class="fs-st" data-sec="${key}">
-        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore</span></div>
+        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore · screener.in, from the company’s filings</span></div>
         <div class="fs-scroll"><table class="fs-t"><thead><tr><th scope="col"></th>${t.labels.map((l, i) => `<th scope="col"${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       </div>`;
     };
@@ -2875,7 +2877,15 @@
   }
   function wireStatements(w, m) {
     const S = m.scrStatements; if (!S) return;
-    w.querySelectorAll('.fs-scroll').forEach((x) => { x.scrollLeft = x.scrollWidth; });   // latest years in view first, like on a phone
+    w.querySelectorAll('.fs-scroll').forEach((x) => { x.scrollLeft = x.scrollWidth; });
+    // v127: the (i) explanation as a floating box (a CSS tooltip would be clipped by the scrolling table)
+    let tipBox = null;
+    const showTip = (el) => { if (!tipBox) { tipBox = document.createElement('div'); tipBox.className = 'fs-tipbox'; tipBox.setAttribute('role', 'tooltip'); document.body.appendChild(tipBox); }
+      tipBox.textContent = el.dataset.tip; const r = el.getBoundingClientRect(); tipBox.style.left = Math.max(8, Math.min(innerWidth - 290, r.left - 8)) + 'px';
+      tipBox.style.top = '0px'; tipBox.hidden = false; const h = tipBox.offsetHeight; tipBox.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + 'px'; };
+    const hideTip = () => { if (tipBox) tipBox.hidden = true; };
+    w.querySelectorAll('.fs-info').forEach((el) => { el.addEventListener('mouseenter', () => showTip(el)); el.addEventListener('focus', () => showTip(el)); el.addEventListener('mouseleave', hideTip); el.addEventListener('blur', hideTip); });
+    w.querySelectorAll('.fs-scroll').forEach((x) => x.addEventListener('scroll', hideTip, { passive: true }));   // latest years in view first, like on a phone
     w.querySelectorAll('.fs-open').forEach((b) => b.addEventListener('click', async () => {
       const tr = b.closest('tr'), open = b.getAttribute('aria-expanded') === 'true';
       if (open) { let n = tr.nextElementSibling; while (n && n.classList.contains('fs-sub')) { const x = n; n = n.nextElementSibling; x.remove(); } b.setAttribute('aria-expanded', 'false'); return; }

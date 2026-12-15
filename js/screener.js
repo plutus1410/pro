@@ -54,7 +54,12 @@
     tbl.querySelectorAll('tbody tr').forEach((tr) => {
       const cells = Array.from(tr.querySelectorAll('td'));
       if (cells.length < 2) return;
-      const label = clean(cells[0].textContent).replace(/\s*\+$/, ''), name = label.toLowerCase();
+      // v127: screener puts a line's explanation in a hidden tooltip inside the label cell ("CFO/EBITDA" + "Share of operating
+      // profit converting into cash: …") — keep it apart from the label, so the label stays short
+      const lc = cells[0].cloneNode(true), tipEl = lc.querySelector('.tooltip');
+      const tip = tipEl ? clean(tipEl.textContent) : '';
+      lc.querySelectorAll('.tooltip').forEach((x) => x.remove());
+      const label = clean(lc.textContent).replace(/\s*\+$/, ''), name = label.toLowerCase();
       if (!name || rows[name]) return;
       rows[name] = cells.slice(1).map((td) => num(td.textContent));
       // v126: kept for the screener-style statement tables — the label as written, the cells as shown, whether the row
@@ -62,7 +67,7 @@
       text[name] = cells.slice(1).map((td) => clean(td.textContent));
       const btn = cells[0].querySelector('[onclick*="showSchedule"]');
       const parent = btn ? ((btn.getAttribute('onclick') || '').match(/showSchedule\(\s*['"]([^'"]+)['"]/) || [])[1] || '' : '';
-      order.push({ key: name, label, parent, strong: tr.classList.contains('strong') || /^(sales|revenue|operating profit|financing profit|net profit|total liabilities|total assets|net cash flow)/.test(name) });
+      order.push({ key: name, label, parent, tip, sub: tr.classList.contains('sub'), strong: tr.classList.contains('strong') || /^(sales|revenue|operating profit|financing profit|net profit|total liabilities|total assets|net cash flow)/.test(name) });
     });
     return { labels, dates: labels.map(isoOf), rows, order, text };
   }
