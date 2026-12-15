@@ -13,6 +13,12 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v126 — statements laid out like screener.in
+- The Income Statement / Balance Sheet / Cash Flow panels (v125) are replaced, for every company with screener.in data, by **Profit & Loss, Balance Sheet and Cash Flows tables laid out the way screener.in shows them**: every year as a column (FY15 onwards, plus TTM, and the latest half-year balance sheet where screener has it), screener's own line items and wording, its totals in bold, the line-item column fixed while the years scroll sideways (latest years in view first), negatives in brackets.
+- **"+" on a line opens its breakdown** (e.g. Sales, Expenses, Other Income, Borrowings, Fixed Assets, Cash from Operating Activity), fetched from screener.in through the Worker on demand and cached; "×" closes it. **Needs the Worker redeployed** (any line's breakdown is now allowed).
+- Values are screener.in's own cell text — nothing recalculated. Companies without screener.in data keep the reported income statement as before.
+- Cache `plutus-v159`, assets `?v=159`.
+
 ### What changed in v125
 - **Balance Sheet and Cash Flow Statement under the Income Statement** (Business Model section), in the same fold-out style.
   - Balance sheet: the latest one screener.in publishes (the half-year one, e.g. Sep 2026, when it exists, labelled as such) — share capital, reserves, shareholders' equity, deposits (banks), borrowings, other liabilities (with trade payables and minority interest), total; fixed assets, CWIP, investments, other assets (with inventories, trade receivables, cash, loans & advances), total assets; each as % of the total.
