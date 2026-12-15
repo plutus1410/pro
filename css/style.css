@@ -158,11 +158,7 @@ h1, h2, h3, p, td, th, .sw-item .t, .sw-item .d { overflow-wrap: anywhere; }
 
 /* ================= SEARCH VIEW ================= */
 .view-search { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; padding: 40px var(--pad-x) 120px; overflow: hidden; }
-.horizon {
-  position: absolute; left: -10%; right: -10%; bottom: -55vh; height: 80vh; border-radius: 50%; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent, #3ea6ff) 22%, transparent), color-mix(in srgb, var(--accent, #3ea6ff) 0%, transparent) 60%);
-  border-top: 1px solid color-mix(in srgb, var(--accent, #3ea6ff) 35%, transparent); box-shadow: 0 -20px 120px color-mix(in srgb, var(--accent, #3ea6ff) 15%, transparent);
-}
+/* v118: the old horizon arc behind the home search is gone (it flashed as a dome outline when coming back to the home page) */
 .hero { width: 100%; max-width: 860px; text-align: center; min-width: 0; }
 .eyebrow { font-size: 12px; letter-spacing: .4em; text-transform: uppercase; color: var(--accent); margin-bottom: 22px; }
 .hero h1 { font-size: clamp(30px, 6vw, 68px); font-weight: 300; line-height: 1.05; margin-bottom: 48px; text-transform: uppercase; }
@@ -774,7 +770,6 @@ h1, h2, h3, p, td, th, .sw-item .t, .sw-item .d { overflow-wrap: anywhere; }
 :root:not([data-theme="dark"]) :is(.brand-orb, .range span, .orbit span, .kpi-tab.on::after, .news-dot, .sw-col.s .bar, .sw-col.w .bar, .hl-bar i, .mv-bar i.good, .mv-bar i.bad, .cmp-trk i, .cmp-btn[aria-checked="true"] .cmp-trk i, .cmp-btn[aria-checked="true"] .cmp-trk, .cmp-btn[aria-checked="true"], .kt-ic, .kpi-tab.on .kt-ic, .pwa-orb, .pwa-btn-primary, .pwa-step-ico) { box-shadow: none; }
 :root:not([data-theme="dark"]) :is(.kpi .ki.good, .kpi .ki.warn, .kpi .ki.bad, .cl-ico) { filter: none; }
 :root:not([data-theme="dark"]) .brand-orb { border-width: 2px; }
-:root:not([data-theme="dark"]) .horizon { background: radial-gradient(ellipse at 50% 0%, rgba(36, 71, 196, .12), rgba(36, 71, 196, 0) 60%); border-top-color: rgba(176, 122, 20, .35); box-shadow: 0 -20px 120px rgba(176, 122, 20, .08); }
 :root:not([data-theme="dark"]) .eyebrow { color: var(--accent-2); }
 :root:not([data-theme="dark"]) #mainSearch { box-shadow: var(--card-shadow); }
 :root:not([data-theme="dark"]) #mainSearch:focus { box-shadow: 0 0 0 4px rgba(36, 71, 196, .12), var(--card-shadow); }
@@ -923,6 +918,7 @@ body.splashing { overflow: hidden; }
 .kx-li-ic { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); color: var(--accent); }
 .kx-li-ic .ico { width: 15px; height: 15px; }
 .kx-li-d { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kx-here { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; letter-spacing: .02em; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); vertical-align: 1px; font-weight: 600; }
 .kpi-tab .kt-n { margin-left: auto; flex: none; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--muted); border: 1px solid var(--line-2); }
 .kpi-tab.on .kt-n { color: var(--accent); border-color: var(--accent); }
 /* added cards: a gold edge, a × to remove, and a short glow when just added */
