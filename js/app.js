@@ -824,7 +824,8 @@
       model.scrWarehouse = scrV && scrV.parsed ? scrV.parsed.warehouseId : '';
       model.serviceCo = !!(scrV && scrV.parsed && scrV.parsed.serviceCo);   // v122: almost no material cost (IT, telecom, platforms)
       // v125: screener.in's own balance-sheet and cash-flow tables (+ their breakdowns), shown as published under the income statement
-      model.scrStatements = scrV && scrV.parsed && scrV.parsed.ok ? { bs: scrV.parsed.bs, cf: scrV.parsed.cf, sched: scrV.parsed.sched || {}, isBank: !!scrV.parsed.isBank } : null;
+      model.scrStatements = scrV && scrV.parsed && scrV.parsed.ok ? { pl: scrV.parsed.pl, bs: scrV.parsed.bs, cf: scrV.parsed.cf, sched: scrV.parsed.sched || {}, isBank: !!scrV.parsed.isBank,
+        companyId: scrV.parsed.companyId || '', con: /\/consolidated\//.test(scrV.url || '') } : null;
       model.scrIndustryUrl = scrV && scrV.parsed ? scrV.parsed.industryUrl || '' : '';
       if (scrV && scrV.parsed && scrV.parsed.top && isNum(scrV.parsed.top.faceValue)) model.faceValue = scrV.parsed.top.faceValue;
       if (scrV && scrV.parsed && scrV.parsed.ok) { model.isBank = !!scrV.parsed.isBank; model.scrAbout = [scrV.parsed.about, scrV.parsed.keyPoints].filter(Boolean).join(' ').slice(0, 3000); }
@@ -2850,64 +2851,46 @@
       </div>
     </details>`;
   }
-  /* v125: the latest balance sheet and cash-flow statement, line by line as screener.in publishes them from the filings
-     (₹ crore → rupees), with screener's own breakdown of the "other" lines where it has one. Nothing is recalculated except
-     totals screener shows and free cash flow (operating cash flow − fixed assets purchased, both as published). */
-  function miniStatementsHTML(m) {
-    const S = m.scrStatements; if (!S || !S.bs || !S.cf) return '';
-    const CR = 1e7, c = m.finCurrency;
-    const lastCol = (t) => { for (let i = t.labels.length - 1; i >= 0; i--) if (t.dates[i] && Object.values(t.rows).some((r) => isNum(r[i]))) return i; return -1; };
-    const row = (t, i, ...rx) => { for (const x of rx) { const k = Object.keys(t.rows).find((n) => x.test(n)); if (k && isNum(t.rows[k][i])) return t.rows[k][i] * CR; } return null; };
-    const sub = (obj, rx, label) => { if (!obj) return null; const k = Object.keys(obj).find((n) => rx.test(n)); if (!k) return null; const v = numOf(obj[k][label]); return isNum(v) ? v * CR : null; };
-    const money = (v) => (v < 0 ? `(${fmtMoney(-v, c)})` : fmtMoney(v, c));
-    const table = (cls, title, sum, label, rows, third, aria) => `<details class="panel bm-income bm-fold-is ${cls}" open>
-      <summary class="bm-income-head"><div class="panel-title">${title}</div><span class="bm-is-sum">${sum} · ${esc(label)}</span><svg class="bm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <div class="bm-is-table" role="table" aria-label="${esc(aria)}">
-        <div class="bm-is-row bm-is-h" role="row"><span role="columnheader">Line item</span><span role="columnheader">Amount</span><span role="columnheader">${third}</span></div>
-        ${rows.filter((x) => isNum(x.v) && (x.v !== 0 || x.cls)).map((x, k) => `<div class="bm-is-row ${x.cls || ''}${x.sub ? ' bm-is-sub' : ''}" role="row" style="--d:${k}"><span role="cell">${esc(x.k)}</span><b role="cell">${money(x.v)}</b><span role="cell">${x.p == null ? '' : x.p}</span></div>`).join('')}
-      </div>
-    </details>`;
-    let out = '';
-    // ---- balance sheet: the latest column screener publishes (a half-year one when it has it)
-    const bs = S.bs, bi = lastCol(bs);
-    if (bi >= 0) {
-      const L = bs.labels[bi], ta = row(bs, bi, /^total assets/), tl = row(bs, bi, /^total liabilities/) ?? ta;
-      const pct = (v) => (isNum(v) && ta > 0 ? fmtPct(Math.abs(v) / ta, 1) : '');
-      const eqc = row(bs, bi, /^equity capital/), res = row(bs, bi, /^reserves/), eq = isNum(eqc) && isNum(res) ? eqc + res : null;
-      const oa = S.sched.oa, ol = S.sched.ol;
-      const rows = [
-        { k: 'Share capital', v: eqc, sub: 1 }, { k: 'Reserves', v: res, sub: 1 }, { k: 'Shareholders’ equity', v: eq, cls: 'subtotal' },
-        { k: 'Deposits', v: row(bs, bi, /^deposits/) }, { k: 'Borrowings', v: row(bs, bi, /^borrowings?/) },
-        { k: 'Other liabilities', v: row(bs, bi, /^other liabilities/) },
-        { k: 'Trade payables', v: sub(ol, /^trade payables/i, L), sub: 1 }, { k: 'Minority interest', v: sub(ol, /^non controlling/i, L), sub: 1 },
-        { k: 'Total liabilities & equity', v: tl, cls: 'total' },
-        { k: 'Fixed assets (net block)', v: row(bs, bi, /^fixed assets/, /^net block/) }, { k: 'Capital work in progress', v: row(bs, bi, /^cwip/) },
-        { k: 'Investments', v: row(bs, bi, /^investments/) }, { k: 'Other assets', v: row(bs, bi, /^other assets/) },
-        { k: 'Inventories', v: sub(oa, /^inventories/i, L), sub: 1 }, { k: 'Trade receivables', v: sub(oa, /^trade receivables/i, L), sub: 1 },
-        { k: 'Cash & equivalents', v: sub(oa, /^cash equivalents/i, L), sub: 1 }, { k: 'Loans & advances', v: sub(oa, /^loans n advances/i, L), sub: 1 },
-        { k: 'Total assets', v: ta, cls: 'total' }
-      ].map((x) => ({ ...x, p: pct(x.v) }));
-      const half = !/^mar/i.test(L) && bs.labels.some((l) => /^mar/i.test(l)) ? ' (half-year)' : '';
-      out += table('bm-bs', 'Balance Sheet', `<b>${fmtMoney(ta, c)}</b> total assets${isNum(eq) && ta > 0 ? ` · <b>${fmtPct(eq / ta, 1)}</b> funded by shareholders` : ''}`, `as at ${L}${half}`, rows, '% of total', `Balance sheet as at ${L}`);
-    }
-    // ---- cash flow: the latest year
-    const cf = S.cf, ci = lastCol(cf);
-    if (ci >= 0) {
-      const L = cf.labels[ci], inv = S.sched.inv;
-      const op = row(cf, ci, /^cash from operating/), iv = row(cf, ci, /^cash from investing/), fn = row(cf, ci, /^cash from financing/), net = row(cf, ci, /^net cash flow/);
-      const capex = sub(inv, /^fixed assets purchased/i, L);
-      const rows = [
-        { k: 'Cash from operating activities', v: op, cls: 'subtotal' },
-        { k: 'Cash from investing activities', v: iv, cls: 'subtotal' },
-        { k: 'Fixed assets purchased (capex)', v: capex, sub: 1 }, { k: 'Fixed assets sold', v: sub(inv, /^fixed assets sold/i, L), sub: 1 },
-        { k: 'Investments bought / sold (net)', v: (() => { const a = sub(inv, /^investments purchased/i, L), b2 = sub(inv, /^investments sold/i, L); return isNum(a) || isNum(b2) ? (a || 0) + (b2 || 0) : null; })(), sub: 1 },
-        { k: 'Cash from financing activities', v: fn, cls: 'subtotal' },
-        { k: 'Net cash flow', v: net, cls: isNum(net) && net < 0 ? 'loss' : 'net' },
-        { k: 'Free cash flow (operating − capex)', v: isNum(op) && isNum(capex) ? op + capex : null, cls: 'total' }
-      ].map((x) => ({ ...x, p: isNum(x.v) && isNum(op) && op > 0 ? (x.v < 0 ? `(${fmtPct(-x.v / op, 1)})` : fmtPct(x.v / op, 1)) : '' }));
-      out += table('bm-cf', 'Cash Flow Statement', `<b>${money(op)}</b> from operations${isNum(net) ? ` · <b>${money(net)}</b> net change in cash` : ''}`, L, rows, '% of op. cash', `Cash flow statement for ${L}`);
-    }
-    return out;
+  /* v126: the three statements laid out the way screener.in shows them — every year as a column (plus TTM / the latest
+     half-year where screener has it), its own line items and wording, bold totals, and "+" on a line to open its
+     breakdown (fetched from screener.in on demand, through the Worker). Values are screener's own cell text; negatives in
+     brackets. */
+  const SCHED_MEMO = new Map();
+  const bracket = (t) => { const x = String(t == null ? '' : t).trim(); return /^-\d/.test(x) ? `(${x.slice(1)})` : x; };
+  function scrStatementsHTML(m) {
+    const S = m.scrStatements; if (!S || !S.pl || !S.pl.order) return '';
+    const sec = (key, title, t) => {
+      if (!t || !t.order || !t.order.length) return '';
+      const rows = t.order.map((o) => {
+        const cells = (t.text[o.key] || []).map((v, i) => `<td${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(bracket(v))}</td>`).join('');
+        const lab = o.parent ? `<button type="button" class="fs-open" data-p="${esc(o.parent)}" data-s="${key}" aria-expanded="false">${esc(o.label)}<span class="fs-plus" aria-hidden="true">+</span></button>` : esc(o.label);
+        return `<tr class="${o.strong ? 'fs-strong' : ''}"><th scope="row">${lab}</th>${cells}</tr>`;
+      }).join('');
+      return `<div class="fs-st" data-sec="${key}">
+        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore · screener.in, from the company’s filings</span></div>
+        <div class="fs-scroll"><table class="fs-t"><thead><tr><th scope="col"></th>${t.labels.map((l, i) => `<th scope="col"${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
+    };
+    return `<div class="panel fs-wrap">${sec('profit-loss', 'Profit &amp; Loss', S.pl)}${sec('balance-sheet', 'Balance Sheet', S.bs)}${sec('cash-flow', 'Cash Flows', S.cf)}</div>`;
+  }
+  function wireStatements(w, m) {
+    const S = m.scrStatements; if (!S) return;
+    w.querySelectorAll('.fs-scroll').forEach((x) => { x.scrollLeft = x.scrollWidth; });   // latest years in view first, like on a phone
+    w.querySelectorAll('.fs-open').forEach((b) => b.addEventListener('click', async () => {
+      const tr = b.closest('tr'), open = b.getAttribute('aria-expanded') === 'true';
+      if (open) { let n = tr.nextElementSibling; while (n && n.classList.contains('fs-sub')) { const x = n; n = n.nextElementSibling; x.remove(); } b.setAttribute('aria-expanded', 'false'); return; }
+      if (!S.companyId || b.dataset.busy) return;
+      b.dataset.busy = '1'; b.classList.add('fs-busy');
+      const url = `https://www.screener.in/api/company/${encodeURIComponent(S.companyId)}/schedules/?parent=${encodeURIComponent(b.dataset.p)}&section=${b.dataset.s}&consolidated=${S.con ? 'true' : ''}`;
+      let j = SCHED_MEMO.get(url);
+      if (!j) { try { j = JSON.parse(await fetchText(url, /^\s*\{/)); SCHED_MEMO.set(url, j); } catch (e) { j = null; } }
+      delete b.dataset.busy; b.classList.remove('fs-busy');
+      const t = { 'profit-loss': S.pl, 'balance-sheet': S.bs, 'cash-flow': S.cf }[b.dataset.s];
+      if (!j || !t) { b.title = 'The breakdown couldn’t be loaded just now'; return; }
+      const html = Object.entries(j).filter(([, v]) => v && typeof v === 'object').map(([name, v]) =>
+        `<tr class="fs-sub"><th scope="row">${esc(name)}</th>${t.labels.map((l, i) => `<td${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(bracket(v[l] == null ? '' : v[l]))}</td>`).join('')}</tr>`).join('');
+      tr.insertAdjacentHTML('afterend', html); b.setAttribute('aria-expanded', 'true');
+    }));
   }
   function renderBiz(m, b) {
     const w = $('#bizWrap'); if (!w) return;
@@ -2947,11 +2930,11 @@
         ${how ? `<p class="bm-how">${esc(how)}</p>` : ''}
         ${flow}
         ${(rev || costs) ? `<div class="bm-sources">${rev}${costs}</div>` : ''}
-        ${income}
-        ${miniStatementsHTML(m)}
+        ${m.scrStatements && m.scrStatements.pl && m.scrStatements.pl.order ? scrStatementsHTML(m) : income}
         ${edge}
         <p class="hold-foot bm-foot">${b ? 'AI summary of public information · income statement, balance sheet and cash flow: reported figures (screener.in, from the company’s filings)' : 'From the company’s description and reported figures (screener.in, from the company’s filings)'}</p>
       </div>`;
+    wireStatements(w, m);
     const mb = w.querySelector('.bm-more');
     if (mb) mb.addEventListener('click', () => { const on = w.querySelector('.bm').classList.toggle('open'); mb.setAttribute('aria-expanded', String(on)); mb.firstElementChild.textContent = on ? 'Hide details' : 'Show details'; });
     const sec = $('#sec-biz'); if (sec) sec.classList.add('bm-ready');

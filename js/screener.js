@@ -50,15 +50,21 @@
     if (!head.length) { const tr = tbl.querySelector('tr'); head = tr ? Array.from(tr.querySelectorAll('th,td')).map((c) => clean(c.textContent)) : []; }
     const labels = head.slice(1);
     if (!labels.length) return null;
-    const rows = {};
+    const rows = {}, order = [], text = {};
     tbl.querySelectorAll('tbody tr').forEach((tr) => {
       const cells = Array.from(tr.querySelectorAll('td'));
       if (cells.length < 2) return;
-      const name = clean(cells[0].textContent).replace(/\s*\+$/, '').toLowerCase();
+      const label = clean(cells[0].textContent).replace(/\s*\+$/, ''), name = label.toLowerCase();
       if (!name || rows[name]) return;
       rows[name] = cells.slice(1).map((td) => num(td.textContent));
+      // v126: kept for the screener-style statement tables — the label as written, the cells as shown, whether the row
+      // opens a breakdown (screener's "+": Company.showSchedule('<parent>', …)) and whether screener shows it in bold
+      text[name] = cells.slice(1).map((td) => clean(td.textContent));
+      const btn = cells[0].querySelector('[onclick*="showSchedule"]');
+      const parent = btn ? ((btn.getAttribute('onclick') || '').match(/showSchedule\(\s*['"]([^'"]+)['"]/) || [])[1] || '' : '';
+      order.push({ key: name, label, parent, strong: tr.classList.contains('strong') || /^(sales|revenue|operating profit|financing profit|net profit|total liabilities|total assets|net cash flow)/.test(name) });
     });
-    return { labels, dates: labels.map(isoOf), rows };
+    return { labels, dates: labels.map(isoOf), rows, order, text };
   }
   const pick = (t, ...names) => {
     if (!t) return null;
