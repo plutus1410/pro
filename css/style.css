@@ -1318,8 +1318,29 @@ body.on-home .foot p + p { margin-top: 2px; }
 .view-in { animation: viewIn .38s ease-out both; }
 @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .view-in { animation: none; } }
-/* v125: balance sheet and cash-flow statement under the income statement — breakdown lines indented */
-.bm-is-row.bm-is-sub > :first-child { padding-left: 18px; position: relative; color: var(--muted); }
-.bm-is-row.bm-is-sub > :first-child::before { content: ""; position: absolute; left: 6px; top: 50%; width: 6px; height: 1px; background: var(--line-2, var(--line)); }
-.bm-is-row.bm-is-sub b { font-weight: 500; color: var(--muted); }
-.bm-bs, .bm-cf { margin-top: 14px; }
+/* v126: the statements laid out like screener.in — years as columns, sticky line-item column, "+" opens a breakdown */
+.fs-wrap { margin-top: 16px; padding: 22px 24px 8px; }
+.fs-st + .fs-st { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.fs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.fs-head h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--hi); letter-spacing: -.01em; }
+.fs-head span { font-size: 12px; color: var(--muted); }
+.fs-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px 10px; }
+.fs-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fs-t th, .fs-t td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+.fs-t thead th { font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+.fs-t tbody th { text-align: left; font-weight: 400; color: var(--text); position: sticky; left: 0; z-index: 1; background: var(--surface-solid, var(--surface)); min-width: 190px; padding-left: 4px; }
+.fs-t thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface-solid, var(--surface)); }
+.fs-t td { color: var(--text); }
+.fs-t tbody tr:hover td, .fs-t tbody tr:hover th { background: color-mix(in srgb, var(--accent) 5%, var(--surface-solid, var(--surface))); }
+.fs-t .fs-strong th, .fs-t .fs-strong td { font-weight: 600; color: var(--hi); }
+.fs-t .fs-strong th, .fs-t .fs-strong td { background: color-mix(in srgb, var(--accent) 4%, var(--surface-solid, var(--surface))); }
+.fs-t .fs-last { border-left: 1px solid var(--line); }
+.fs-open { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; }
+.fs-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.fs-plus { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); transition: transform .2s; }
+.fs-open[aria-expanded="true"] .fs-plus { transform: rotate(45deg); }
+.fs-busy .fs-plus { animation: fsPulse .8s ease-in-out infinite; }
+@keyframes fsPulse { 50% { opacity: .35; } }
+.fs-t .fs-sub th, .fs-t .fs-sub td { font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--text) 2.5%, var(--surface-solid, var(--surface))); }
+.fs-t .fs-sub th { padding-left: 26px; }
+@media (max-width: 700px) { .fs-wrap { padding: 16px 14px 6px; } .fs-t tbody th { min-width: 150px; } .fs-t th, .fs-t td { padding: 7px 9px; } }
