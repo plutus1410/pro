@@ -267,6 +267,7 @@ registerProcessor("pcm-tap", PcmTap);`;
     let toolReplyAt = 0, silentAt = 0, nudged = false, askEnd = 0, firstTool = 0, toolCount = 0, searching = 0;
     let nextAt = 0, quietTimer = null, idleTimer = null, maxTimer = null, wrapTimer = null, lastActive = 0, slow = false;
     let curVoice = 'Charon', curLang = 'en', lastFiller = 0, runId = 0;
+    let noMic = false, skipMicNow = null;   // v133: a conversation without a microphone (typed questions, spoken answers)
     const playing = new Set(), clipBytes = new Map();
     // v131: everything the guide says goes through one gain node, so the end of an answer can fade out (no click or
     // burst when the last stretch stops mid-wave) and the next answer starts clean
@@ -320,14 +321,14 @@ registerProcessor("pcm-tap", PcmTap);`;
       playing.add(src);
       voiced = false;
       set('speaking');
-      src.onended = () => { playing.delete(src); clearTimeout(quietTimer); quietTimer = setTimeout(() => { if (!playing.size && !ending && micOn) set('listening'); }, 250); };
+      src.onended = () => { playing.delete(src); clearTimeout(quietTimer); quietTimer = setTimeout(() => { if (!playing.size && !ending && (micOn || noMic)) set('listening'); }, 250); };
     }
     function interrupt() {
       if (o.onInterrupted) o.onInterrupted();
       playing.forEach((s) => { try { s.onended = null; s.stop(); } catch (e) { /* stopped */ } });
       playing.clear(); nextAt = 0; if (outRs) outRs.reset();
       if (outGain) { try { outGain.gain.cancelScheduledValues(ctx.currentTime); outGain.gain.setValueAtTime(1, ctx.currentTime); } catch (e) { /* fine */ } }
-      if (micOn && !ending) set('listening');
+      if ((micOn || noMic) && !ending) set('listening');
     }
     // the question was heard but nothing came back: "Go ahead and answer now." once per question (it always unsticks the model)
     function watchdog(now) {
@@ -442,7 +443,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       const at = Math.max(ctx.currentTime + (lead || 0.02), nextAt);
       src.start(at); nextAt = at + buf.duration / (rate || 1);
       playing.add(src);
-      src.onended = () => { playing.delete(src); clearTimeout(quietTimer); quietTimer = setTimeout(() => { if (!playing.size && !ending && micOn) set('listening'); }, 250); };
+      src.onended = () => { playing.delete(src); clearTimeout(quietTimer); quietTimer = setTimeout(() => { if (!playing.size && !ending && (micOn || noMic)) set('listening'); }, 250); };
       return { at, seconds: buf.duration / (rate || 1), src };
     }
     async function playFiller() {
@@ -561,7 +562,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       p = p || {};
       const style = p.style || {}, lang = p.lang || 'en';
       if (state !== 'idle' && state !== 'ended') return;
-      ending = false; muted = false; micOn = false; voiced = false; introDone = false; ready = false; nextAt = 0; searching = 0; askEnd = 0;
+      ending = false; muted = false; micOn = false; voiced = false; noMic = false; skipMicNow = null; introDone = false; ready = false; nextAt = 0; searching = 0; askEnd = 0;
       const run = ++runId, stale = () => ending || run !== runId;
       introKind = kindOf(p.page);
       set('connecting');
@@ -582,16 +583,23 @@ registerProcessor("pcm-tap", PcmTap);`;
         const micReq = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
         let micWaitT = null, micGiveUpT = null, gaveUp = false;
         const micLate = new Promise((res, rej) => {
+          skipMicNow = () => { gaveUp = true; rej(new TalkError('mic_wait', 'the visitor typed instead')); };   // v133: typing while the mic prompt waits
           micWaitT = setTimeout(() => { if (!stale() && o.onMicWait) o.onMicWait(); }, MIC_HINT_MS);
           micGiveUpT = setTimeout(() => { gaveUp = true; rej(new TalkError('mic_wait', 'no answer to the microphone prompt')); }, MIC_GIVEUP_MS);
         });
         micReq.then((st) => { if (gaveUp) try { st.getTracks().forEach((t) => t.stop()); } catch (e) { /* done */ } }, () => {});   // allowed after we stopped waiting: let it go
         try { mic = await Promise.race([micReq, micLate]); }
-        catch (e) { clearTimeout(micWaitT); clearTimeout(micGiveUpT); micOpened(); granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); if (e instanceof TalkError) throw e; throw new TalkError('mic', 'the microphone is blocked'); }
+        catch (e) {
+          clearTimeout(micWaitT); clearTimeout(micGiveUpT); skipMicNow = null;
+          const code = e instanceof TalkError ? e.code : 'mic';
+          // v133: no microphone (blocked, none plugged in, or the prompt not answered) — the conversation still goes ahead
+          // without it: typed questions go to the same live guide and it answers out loud, exactly as on a phone
+          if (p.allowNoMic && (code === 'mic' || code === 'mic_wait')) { mic = null; noMic = true; if (o.onMicWait) o.onMicWait(false); if (o.onNoMic) o.onNoMic(code); }
+          else { micOpened(); granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); if (e instanceof TalkError) throw e; throw new TalkError('mic', 'the microphone is blocked'); } }
         clearTimeout(micWaitT); clearTimeout(micGiveUpT); if (o.onMicWait) o.onMicWait(false);
         micOpened();
         await resumed;
-        if (stale()) { try { mic.getTracks().forEach((t) => t.stop()); } catch (e) { /* done */ } granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); return; }
+        if (stale()) { try { if (mic) mic.getTracks().forEach((t) => t.stop()); } catch (e) { /* done */ } granting.then((g) => { if (g && g.session) post({ end: g.session }).catch(() => {}); }).catch(() => {}); return; }
         stream = mic;
         startMic(); // v92: listen from the start, so talking during the welcome stops it
         grant = await granting;
@@ -609,7 +617,7 @@ registerProcessor("pcm-tap", PcmTap);`;
         if (!played) await playIntro(lang);
         if (stale()) return;
         introDone = true; maybeOpenMic(); touch();
-        if (micOn && !playing.size && state !== 'speaking' && state !== 'thinking') set('listening');
+        if ((micOn || noMic) && !playing.size && state !== 'speaking' && state !== 'thinking') set('listening');
         idleTimer = setInterval(() => { if (!muted && Date.now() - lastActive > IDLE_SECONDS * 1000) end('idle'); }, 2000);
         const max = (Number(grant.max_seconds) || 480) * 1000;
         wrapTimer = setTimeout(() => proto && proto.send({ realtimeInput: { text: 'The conversation is about to end. Say a short goodbye in one sentence.' } }), Math.max(0, max - WRAP_UP_SECONDS * 1000));
@@ -633,6 +641,8 @@ registerProcessor("pcm-tap", PcmTap);`;
         try { if (introPlaying) stopIntro(); interrupt(); } catch (e) { /* nothing playing */ }
         touch(); ws.send(JSON.stringify({ realtimeInput: { text: t } })); return true;
       },
+      skipMic: () => { if (skipMicNow) { skipMicNow(); return true; } return false; },   // v133
+      get noMic() { return noMic; },
       skipIntro: () => { try { introPlaying = false; if (introWake) introWake(); if (introStop) introStop(); interrupt(); } catch (e) { /* done */ } },
       setMuted: (m) => { muted = !!m; if (!muted) touch(); if (muted && ws && ws.readyState === 1) ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); },
       get muted() { return muted; },

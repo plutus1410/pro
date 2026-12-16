@@ -1950,6 +1950,18 @@
       e.preventDefault(); const q = ui.input.value.replace(/\s+/g, ' ').trim(); if (!q) return;
       // v110: typing works during a voice conversation too — the question goes into the live session and Plutus answers out loud
       if (L.on && L.talk && L.talk.say && L.talk.say(q)) { ui.input.value = ''; addUser(q); if (window.PlutusTrack) window.PlutusTrack('ask_text', S.page === 'stock' ? (S.sym || 'stock') : (S.page || '')); return; }
+      // v133: the live line is still opening (or waiting on the mic prompt): the question waits for it, so desktop and
+      // phone get the same live answer — before, it went to the slower document-only answer path instead
+      if (L.on && L.talk && L.talk.say) {
+        ui.input.value = ''; const um = addUser(q); if (L.talk.skipMic) L.talk.skipMic();
+        const t0 = Date.now(), tryIt = () => {
+          if (!L.on) { um.remove(); ask(q); return; }
+          if (L.talk.say(q)) { if (window.PlutusTrack) window.PlutusTrack('ask_text', S.page === 'stock' ? (S.sym || 'stock') : (S.page || '')); return; }
+          if (Date.now() - t0 > 20000) { um.remove(); ask(q); return; }
+          setTimeout(tryIt, 300);
+        };
+        setTimeout(tryIt, 300); return;
+      }
       ui.input.value = ''; ask(q);
     });
     ui.mic.addEventListener('click', startListening);
@@ -2099,8 +2111,8 @@
     if (L.on) {
       const ls = L.state, st = ls === 'listening' ? (L.muted ? 'idle' : 'listening') : ls === 'speaking' || ls === 'intro' ? 'speaking' : 'thinking';
       ui.orb.dataset.state = st; ui.fab.dataset.state = st; ui.panel.dataset.state = st; ui.stage.dataset.state = st; Orb.setMood(st);
-      const title = { connecting: 'Connecting', intro: 'Hello', listening: L.muted ? 'Muted' : 'Listening', thinking: 'Thinking', speaking: 'Speaking' }[ls] || 'Live';
-      const hint = { connecting: L.micWait ? 'Waiting for you to allow the microphone (see your browser’s prompt), or type below' : 'Opening the microphone and the live line…', intro: 'Tap the orb to skip', listening: L.muted ? 'Tap the orb to unmute' : 'Just talk — ask anything about this company', thinking: L.slow ? 'Searching the annual report and con calls…' : 'One moment…', speaking: 'Talk any time to interrupt' }[ls] || '';
+      const title = { connecting: 'Connecting', intro: 'Hello', listening: L.muted ? 'Muted' : L.noMic ? 'Ready' : 'Listening', thinking: 'Thinking', speaking: 'Speaking' }[ls] || 'Live';
+      const hint = { connecting: L.micWait ? 'Waiting for you to allow the microphone (see your browser’s prompt), or type below' : 'Opening the microphone and the live line…', intro: 'Tap the orb to skip', listening: L.muted ? 'Tap the orb to unmute' : L.noMic ? 'Type your question below — I’ll answer out loud' : 'Just talk — ask anything about this company', thinking: L.slow ? 'Searching the annual report and con calls…' : 'One moment…', speaking: 'Talk any time to interrupt' }[ls] || '';
       if (ui.stTitle.textContent !== title) ui.stTitle.textContent = title;
       if (ui.stHint.textContent !== hint) ui.stHint.textContent = hint;
       return;
@@ -2352,6 +2364,8 @@
       onState: (st) => { L.state = st; syncLive(); },
       onLevel: (v) => { if (v) Orb.pulse(Math.min(1, v * 9)); },
       onSlow: (v) => { L.slow = v; syncLive(); },
+      // v133: no microphone on this device (blocked / none / prompt not answered): the same live guide answers typed questions
+      onNoMic: (code) => { L.noMic = true; syncLive(); addBotNote(code === 'mic' ? 'The microphone is blocked here, so type your question below. I’ll answer out loud, the same way as on your phone. (To talk instead, allow the mic from the icon in the address bar.)' : 'Type your question below. I’ll answer out loud, the same way as on your phone.'); },
       // v119: still waiting for the visitor to allow the microphone (desktops show a small prompt by the address bar)
       onMicWait: (v) => { const was = L.micWait; L.micWait = v !== false; syncLive(); if (L.micWait && !was && !L.micNoted) { L.micNoted = true; addBotNote('Your browser is asking to use the microphone: click “Allow” in the box near the address bar (or the mic icon in the address bar). You can also just type your question below.'); } },
       onTranscript: liveCaptions,
@@ -2396,7 +2410,7 @@
     const t = talker(); if (!t) return;
     stopSpeaking(); abortListening(); unlockAudio();
     if (window.PlutusTrack) window.PlutusTrack('ask_voice', S.page === 'stock' ? (S.sym || 'stock') : (S.page || ''));
-    L.on = true; L.els.clear(); L.done.clear(); L.sources = []; L.turn = []; L.muted = false; L.slow = false; L.micWait = false; L.micNoted = false;
+    L.on = true; L.els.clear(); L.done.clear(); L.sources = []; L.turn = []; L.muted = false; L.slow = false; L.micWait = false; L.micNoted = false; L.noMic = false;
     ui.panel.dataset.live = '1'; ui.stage.classList.remove('compact');
     ui.input.dataset.ph = ui.input.placeholder; ui.input.placeholder = 'Or type your question — Plutus answers out loud…';
     addBotNote('Live conversation — just talk. You can interrupt me any time.');
@@ -2405,7 +2419,7 @@
     if (onPage()) {                                        // v71: the page's own brief (fields / the stress dashboard)
       const bot = pageBot(), page = S.page;
       const brief = Promise.race([bot ? bot.brief() : null, new Promise((r) => setTimeout(() => r(null), 2500))]).then((b) => { L.brief = b ? Object.values(b).join('\n') : ''; return b || { page }; }).catch(() => ({ page }));
-      t.start({ brief, lang: liveLang(), style: LIVE_STYLE, page });
+      t.start({ brief, lang: liveLang(), style: LIVE_STYLE, page, allowNoMic: true });
       return;
     }
     // started inside the tap (the browser allows the mic and the audio then); the brief is gathered while the mic opens —
@@ -2414,7 +2428,7 @@
     const brief = Promise.race([fresh, new Promise((r) => setTimeout(() => r(null), 600))])
       .then((b) => b || (cached ? cached.then((c) => c || fresh) : fresh))
       .then((b) => b || { symbol: S.sym, company: companyName() });
-    t.start({ brief, lang: liveLang(), style: LIVE_STYLE, page: 'stock' });
+    t.start({ brief, lang: liveLang(), style: LIVE_STYLE, page: 'stock', allowNoMic: true });
   }
   function stopLive() { if (L.talk && L.on) L.talk.stop(); }
   // v71: the page's functions, for the live guide and the typed chat alike
@@ -2606,7 +2620,7 @@
     ui.liveBar.classList.toggle('hidden', !L.on);
     if (L.on) {
       const st = L.state;
-      ui.liveSt.textContent = { connecting: 'Connecting…', intro: 'Saying hello…', listening: L.muted ? 'Muted' : 'Listening', thinking: L.slow ? 'Working on it — a big one…' : 'Thinking…', speaking: 'Speaking', ended: 'Ended' }[st] || 'Live';
+      ui.liveSt.textContent = { connecting: 'Connecting…', intro: 'Saying hello…', listening: L.muted ? 'Muted' : L.noMic ? 'Ready — type below' : 'Listening', thinking: L.slow ? 'Working on it — a big one…' : 'Thinking…', speaking: 'Speaking', ended: 'Ended' }[st] || 'Live';
       ui.liveSkip.classList.toggle('hidden', st !== 'intro');
       ui.liveMute.setAttribute('aria-pressed', L.muted ? 'true' : 'false'); ui.liveMute.textContent = L.muted ? 'Unmute' : 'Mute';
     }
