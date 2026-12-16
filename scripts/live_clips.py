@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import re
 import json
 import os
 import pathlib
@@ -62,13 +63,23 @@ class Quota(Exception):
 
 
 def tts(key: str, model: str, voice: str, lang: str, text: str) -> bytes:
+    # v129: the newer TTS models speak every word they get, so the style instruction goes in systemInstruction and only
+    # the words to say are in the text (the 2.5 preview models still take it as a leading direction)
+    gen = {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}
+    if re.search(r"2\.5-.*tts", model):
+        body = {"contents": [{"parts": [{"text": f"{STYLE[lang]} {text}"}]}], "generationConfig": gen}
+    else:
+        style = re.sub(r"^Say this\s*", "Speak ", STYLE[lang]).rstrip(":") + "."
+        body = {"systemInstruction": {"parts": [{"text": style}]}, "contents": [{"role": "user", "parts": [{"text": text}]}], "generationConfig": gen}
     r = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-        json={"contents": [{"parts": [{"text": f"{STYLE[lang]} {text}"}]}],
-              "generationConfig": {"responseModalities": ["AUDIO"],
-                                   "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}},
+        json=body,
         timeout=90)
+    if r.status_code == 400 and "systemInstruction" in body:   # a model that takes no system instruction: the plain words
+        body = {k: v for k, v in body.items() if k != "systemInstruction"}
+        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                          headers={"x-goog-api-key": key, "Content-Type": "application/json"}, json=body, timeout=90)
     if r.status_code == 429:
         raise Quota(r.text[:200])
     r.raise_for_status()
