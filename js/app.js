@@ -2869,7 +2869,7 @@
         return `<tr class="${o.strong ? 'fs-strong' : ''}${o.sub ? ' fs-derived' : ''}"><th scope="row">${lab}${info}</th>${cells}</tr>`;
       }).join('');
       return `<div class="fs-st" data-sec="${key}">
-        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore</span></div>
+        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore · screener.in, from the company’s filings</span></div>
         <div class="fs-scroll"><table class="fs-t"><thead><tr><th scope="col"></th>${t.labels.map((l, i) => `<th scope="col"${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       </div>`;
     };
@@ -3766,7 +3766,60 @@
     }, () => null);
   };
   const screenerProfile = (sym) => (isIndian(sym) ? loadScreener(sym).then((sc) => ({ name: sc.parsed.name || '', industry: sc.parsed.industry || '', sector: sc.parsed.sector || '', bse: sc.parsed.bseCode || '' })) : Promise.reject(new Error('not Indian')));
-  window.PlutusApp = { loadModel, cachedModel, peersOf, attachSearch, screenerProfile, quickDocs, logoHTML, domainOf, knownDomain: (sym) => domCache[sym] || SEED_DOMAINS[sym] || '', shortName, tc, isMobile, ico, esc,
+  /* v128: everything the stock page shows, as short text passages for Ask Plutus and Talk to Plutus — so a question about
+     a Key Number, a Business Metric, a statement line or the shareholding is answered from the page itself. Read fresh
+     from the page (and the model behind it) each time, so cards added later are included. */
+  function pageFacts(sym) {
+    const m = state.model; if (!m || !document.getElementById('sec-key') || (sym && m.symbol !== sym)) return [];
+    const tidy = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n || 1500);
+    const strip = (h) => tidy(String(h || '').replace(/<[^>]+>/g, ' '), 900);
+    const out = [], add = (section, text) => { text = tidy(text, 1550); if (text.length > 20) out.push({ section: 'Stock page · ' + section, text }); };
+    const name = m.name || (window.__plutusCompany || {}).name || m.symbol;
+    add('Overview', `${name} (${m.symbol}). Price ${isNum(m.price) ? m.price.toFixed(2) : '—'} ${m.finCurrency || ''}. Market cap ${fmtMoney(m.marketCap, m.finCurrency)}. ${tidy((document.querySelector('#sec-about') || {}).textContent, 1100)}`);
+    // Key Numbers: one passage per card (all categories, the default 24 and any added), with what the card means
+    const groups = [...document.querySelectorAll('#sec-key .kpi-tab .kt-name')].map((x) => x.textContent.trim());
+    document.querySelectorAll('#sec-key .kpi[data-k]').forEach((c) => {
+      const k = c.dataset.k, lab = tidy((c.querySelector('.k-label') || {}).textContent, 80), val = tidy((c.querySelector('.v') || {}).textContent, 80);
+      const leaf = (el) => (el ? [...el.querySelectorAll('*')].filter((x) => !x.children.length).map((x) => x.textContent.trim()).filter(Boolean).join(' ') || el.textContent : '');
+      const sub = tidy(leaf(c.querySelector('.sw-a')), 160), ind0 = tidy(leaf(c.querySelector('.sw-b')), 160), ind = /n\/a|^\s*$/.test(ind0) ? '' : ind0;
+      const panel = c.closest('.kpis'), g = panel && panel.dataset.g != null ? groups[Number(panel.dataset.g)] || '' : '';
+      const info = state.kpiInfo && state.kpiInfo[k] ? state.kpiInfo[k] : null;
+      add(`Key numbers · ${lab}`, `${lab}${g ? ' (' + g + ')' : ''}: ${val}${sub ? ' — ' + sub : ''}${ind ? '. Industry comparison: ' + ind : ''}.${info ? ' What it is: ' + strip(info.what) + (info.you ? ' For this company: ' + strip(info.you) : '') : ''}`);
+    });
+    // Business Metrics: one passage per card, with its period, change and source
+    document.querySelectorAll('#sec-bm .bm-card').forEach((c) => {
+      const t = (sel) => tidy((c.querySelector(sel) || {}).textContent, 300);
+      add(`Business metrics · ${t('.bm-n')}`, `${t('.bm-tag') ? t('.bm-tag') + ' — ' : ''}${t('.bm-n')}${t('.bm-sub') ? ' (' + t('.bm-sub') + ')' : ''}: ${t('.bm-v')}${t('.bm-p') ? ', ' + t('.bm-p') : ''}${t('.bm-c') ? ', ' + t('.bm-c') : ''}. Source: ${t('.bm-src summary')}${t('.bm-src blockquote') ? ' — ' + t('.bm-src blockquote') : ''}`);
+    });
+    // Efficiency & Returns: every ratio in the drop-down, year by year
+    try {
+      effMetricsFor(m).forEach(([k, lab, f, , what]) => {
+        const ser = effSeries(m, k); if (!ser) return;
+        const v = ser.values.map((x, i) => `${ser.labels[i]} ${isNum(x) ? (f === 'pct' ? fmtPct(x, 0) : Math.round(x)) : '—'}`).join(', ');
+        add(`Efficiency & returns · ${lab}`, `${lab} by year: ${v}. ${what} Source: ${ser.src}.`);
+      });
+    } catch (e) { /* the chart's data isn't ready */ }
+    // the Profit & Loss, Balance Sheet and Cash Flows tables, line by line (split so each passage stays short)
+    document.querySelectorAll('.fs-st').forEach((st) => {
+      const title = tidy((st.querySelector('h3') || {}).textContent, 40), note = tidy((st.querySelector('.fs-head span') || {}).textContent, 120);
+      const heads = [...st.querySelectorAll('thead th')].slice(1).map((x) => x.textContent.trim());
+      let buf = '';
+      st.querySelectorAll('tbody tr').forEach((tr) => {
+        const lab = tidy((tr.querySelector('th') || {}).textContent.replace(/\+$|×$/, ''), 60), cells = [...tr.querySelectorAll('td')].map((x) => x.textContent.trim());
+        const line = `${lab}: ${cells.map((v, i) => `${heads[i] || ''} ${v || '—'}`).join('; ')}.\n`;
+        if (buf.length + line.length > 1450) { add(`${title} (${note})`, buf); buf = ''; }
+        buf += line;
+      });
+      add(`${title} (${note})`, buf);
+    });
+    [['#sec-shareholding', 'Shareholding'], ['#sec-peers', 'Peer arena'], ['#sec-sw', 'Strengths & weaknesses'], ['#sec-trajectory', 'Trajectory']].forEach(([sel, lab]) => {
+      const el = document.querySelector(sel); if (el) add(lab, el.textContent);
+    });
+    const biz = document.getElementById('bizWrap');
+    if (biz) { const c = biz.cloneNode(true); c.querySelectorAll('.fs-wrap').forEach((x) => x.remove()); add('Business model', c.textContent); }
+    return out;
+  }
+  window.PlutusApp = { loadModel, pageFacts, cachedModel, peersOf, attachSearch, screenerProfile, quickDocs, logoHTML, domainOf, knownDomain: (sym) => domCache[sym] || SEED_DOMAINS[sym] || '', shortName, tc, isMobile, ico, esc,
     pushRecent, isIndian, dLabel, setupChartDefaults, observeReveal };
 
   document.addEventListener('DOMContentLoaded', init);

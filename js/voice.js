@@ -451,7 +451,7 @@
   const arReady = () => !!(S.report && !S.quick && !S.partial && S.report.chunks.some((c) => c.doc_type === 'annual_report'));
   function setScope(sc) {
     S.scope = sc; store.set(K.scope, sc);
-    if (ui) ui.input.placeholder = ui.placeholder = sc === 'cc' ? 'Ask about the con calls…' : sc === 'ar' ? 'Ask about the annual report…' : 'Ask about the annual report or con calls…';
+    if (ui) ui.input.placeholder = ui.placeholder = sc === 'cc' ? 'Ask about the con calls…' : sc === 'ar' ? 'Ask about the annual report…' : 'Ask about this stock, its annual report or con calls…';
     renderScope(); renderChips();
   }
   function renderScope() {
@@ -474,7 +474,7 @@
     const used = (cites && cites.length ? cites.map((n) => excerpts[n - 1]).filter(Boolean) : excerpts);
     const names = [];
     used.forEach((e) => {
-      let n = e.doc_type === 'conference_call' ? (String(e.document || 'Con call').replace(/\s*·.*$/, '').replace(/earnings call/i, 'call')) : e.doc_type === 'financials' ? 'Screener figures' : e.doc_type === 'presentation' ? String(e.document || 'Investor presentation').replace(/^Investor presentation · /, 'Presentation ') : 'Annual report';
+      let n = e.doc_type === 'page' ? 'This stock page' : e.doc_type === 'conference_call' ? (String(e.document || 'Con call').replace(/\s*·.*$/, '').replace(/earnings call/i, 'call')) : e.doc_type === 'financials' ? 'Screener figures' : e.doc_type === 'presentation' ? String(e.document || 'Investor presentation').replace(/^Investor presentation · /, 'Presentation ') : 'Annual report';
       const call = e.doc_type === 'conference_call' && callList().find((x) => x.title === e.document);
       if (call && call.period_label) {
         const pl = String(call.period_label), d = pl.match(/([A-Za-z]{3})[a-z]*\.?\s+\d{1,2},?\s+(20\d{2})/) || pl.match(/([A-Za-z]{3})[a-z]*\s+(20\d{2})/);
@@ -488,6 +488,23 @@
 
   const CALL_INTENT_RE = /con ?calls?|conference calls?|earnings calls?|analyst|transcripts?|guidance|guide[ds]?\b|outlook|management (?:said|say|says|commentary|expects?|tone)|demand|volume growth|price hikes?|pricing|order (?:book|inflow|pipeline)|next (?:year|quarter)|this year|going forward|target|expect\w*|near[- ]term|medium[- ]term/i;
   // refined (optional): { question, keywords, sections, aspects } from the Worker's /refine
+  /* v128: passages from the stock page itself (Key Numbers, Business Metrics, Efficiency & Returns, the statements,
+     shareholding …) that match the question — a metric shown on the page is answered from the page */
+  function pageExcerpts(question, refined, max) {
+    const P = window.PlutusApp; if (!P || !P.pageFacts || !S.sym) return [];
+    let facts; try { facts = P.pageFacts(S.sym); } catch (e) { return []; }
+    if (!facts.length) return [];
+    const qt = [...new Set(tokens(question + ' ' + (refined ? (refined.keywords || []).join(' ') : '')))].filter((t) => !/^\d+$/.test(t));
+    if (!qt.length) return [];
+    const scored = facts.map((f, i) => {
+      const title = new Set(tokens(f.section)), body = new Set(tokens(f.text));
+      let sc = 0; qt.forEach((t) => { if (title.has(t)) sc += 3; else if (body.has(t)) sc += 0.6; });
+      // a question naming a page part ("key numbers", "shareholding", "balance sheet") gets that part
+      return { f, i, sc };
+    }).filter((x) => x.sc >= 3).sort((a, b) => b.sc - a.sc).slice(0, max || 4);
+    const today = new Date().toISOString().slice(0, 10);
+    return scored.map((x) => ({ id: 'page-' + x.i, section: x.f.section, tag: 'page', page: null, page_kind: '', document: 'Plutus stock page', doc_type: 'page', document_date: today, text: x.f.text }));
+  }
   function retrieve(question, prevQuestion, refined) {
     const chunks = S.report.chunks;
     let q = question;
@@ -1189,6 +1206,9 @@
       }
       // a question in another language that couldn't be translated: give the AI the document highlights to work from
       if (!excerpts.length && qLang !== 'en' && !refined) excerpts = retrieve('financial performance highlights revenue profit cash flow borrowings outlook risks', '', null);
+      // v128: what the stock page shows comes first when the question is about it (a Key Number, a Business Metric …)
+      const fromPage = pageExcerpts(q2 + ' ' + question, refined, 4);
+      if (fromPage.length) excerpts = fromPage.concat(excerpts).slice(0, 16);
       if (!excerpts.length) { typing.remove(); addBotSimple(msg('notFound', uiLangOf(rLang)), uiLangOf(rLang)); return; }
       const history = followUp ? S.history.slice(-2) : [];
       // 3. write the answer (history only for follow-ups: a stand-alone question can then be served from the Worker's cache)
@@ -1906,7 +1926,7 @@
       `<div class="pv-stoprow"><button type="button" class="pv-stop hidden" id="pvStop">${ICON.stop}<span>Stop speaking</span></button></div>` +
       `<form class="pv-form" id="pvForm" autocomplete="off"><button type="button" class="pv-mic" id="pvMic" aria-pressed="false" aria-label="Ask by voice" title="Ask by voice">${ICON.mic}</button>` +
       `<select class="pv-lang" id="pvLang" aria-label="Language you speak in" title="Language you speak in (for the mic)">${MIC_LANGS.map(([v, short]) => `<option value="${v}">${short}</option>`).join('')}</select>` +
-      `<input id="pvInput" type="text" maxlength="600" placeholder="Ask about the annual report or con calls…" enterkeyhint="send" aria-label="Your question" />` +
+      `<input id="pvInput" type="text" maxlength="600" placeholder="Ask about this stock, its annual report or con calls…" enterkeyhint="send" aria-label="Your question" />` +
       `<button type="submit" class="pv-send" id="pvSend" aria-label="Send">${ICON.send}</button></form>` +
       `<p class="pv-foot" id="pvFoot">Answers come only from the company’s latest annual report and con-call transcripts. Not investment advice.</p>`;
     document.body.appendChild(fab); document.body.appendChild(panel);
@@ -2365,7 +2385,9 @@
       docs = [S.partial ? 'Annual report: still being read (a few minutes).' : `Annual report: ${r.form || 'annual report'}${r.period_label ? ' ' + r.period_label : r.fy_end_year ? ' FY' + r.fy_end_year : ''}.`,
         calls.length ? `Con-call transcripts: ${(window.PlutusConCall ? window.PlutusConCall.calls(S.report).map((x) => `${x.label}${x.date ? ' (held ' + x.date + ')' : ''}`) : calls.map((x) => x.period_label || x.title)).slice(0, 6).join('; ')} (newest first).` : 'Con-call transcripts: none found.'].join('\n');
     }
-    const brief = { symbol: S.sym, company: (qd && qd.company) || c.name || companyName(), sector: prof && prof.sector || '', industry: prof && prof.industry || '', facts, business, events, docs };
+    // v128: the stock page's Key Numbers, Business Metrics and Efficiency & Returns, so the live guide can answer about them
+    let pageTxt = ''; try { pageTxt = (P.pageFacts ? P.pageFacts(S.sym) : []).filter((f) => /Key numbers|Business metrics|Efficiency/.test(f.section)).map((f) => f.text).join('\n').slice(0, 9000); } catch (e) { /* page not ready */ }
+    const brief = { symbol: S.sym, company: (qd && qd.company) || c.name || companyName(), sector: prof && prof.sector || '', industry: prof && prof.industry || '', facts: [facts, pageTxt ? 'ON THE STOCK PAGE:\n' + pageTxt : ''].filter(Boolean).join('\n\n'), business, events, docs };
     L.brief = [facts, business, events].join('\n');
     return brief;
   }
