@@ -87,6 +87,11 @@
     for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return b64enc(s);
   }
+  function bytesToInt16(s) {   // a binary string of little-endian 16-bit samples (even length)
+    const n = s.length >> 1, out = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const v = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8); out[i] = v >= 0x8000 ? v - 0x10000 : v; }
+    return out;
+  }
   function base64ToInt16(b64) {
     const s = b64dec(b64), n = s.length >> 1, view = new DataView(new ArrayBuffer(n * 2));
     for (let i = 0; i < n * 2; i++) view.setUint8(i, s.charCodeAt(i));
@@ -180,12 +185,18 @@
       if (sc) {
         ((sc.modelTurn && sc.modelTurn.parts) || []).forEach((p) => {
           const d = p.inlineData;
-          if (d && d.data && String(d.mimeType || 'audio/pcm').indexOf('audio/') === 0 && this.on.audio) this.on.audio(base64ToInt16(d.data));
+          if (d && d.data && String(d.mimeType || 'audio/pcm').indexOf('audio/') === 0 && this.on.audio) {
+            // v131: a chunk with an odd number of bytes would shift every later sample by one byte (loud noise):
+            // the spare byte waits for the next chunk
+            const raw = (this._carry || '') + b64dec(d.data), even = raw.length & ~1;
+            this._carry = raw.slice(even);
+            if (even) this.on.audio(bytesToInt16(raw.slice(0, even)));
+          }
         });
         if (sc.inputTranscription && sc.inputTranscription.text) this._said('you', sc.inputTranscription.text);
         if (sc.outputTranscription && sc.outputTranscription.text) this._said('guide', sc.outputTranscription.text);
-        if (sc.interrupted) { this._close(); if (this.on.interrupted) this.on.interrupted(); }
-        if (sc.turnComplete) { this._close(); if (this.on.turnComplete) this.on.turnComplete(); }
+        if (sc.interrupted) { this._carry = ''; this._close(); if (this.on.interrupted) this.on.interrupted(); }
+        if (sc.turnComplete) { this._carry = ''; this._close(); if (this.on.turnComplete) this.on.turnComplete(); }
       }
       if (msg.toolCall) this._tools(msg.toolCall.functionCalls || []);
       if (msg.goAway && this.on.goAway) this.on.goAway(msg.goAway.timeLeft);
@@ -257,6 +268,16 @@ registerProcessor("pcm-tap", PcmTap);`;
     let nextAt = 0, quietTimer = null, idleTimer = null, maxTimer = null, wrapTimer = null, lastActive = 0, slow = false;
     let curVoice = 'Charon', curLang = 'en', lastFiller = 0, runId = 0;
     const playing = new Set(), clipBytes = new Map();
+    // v131: everything the guide says goes through one gain node, so the end of an answer can fade out (no click or
+    // burst when the last stretch stops mid-wave) and the next answer starts clean
+    let outGain = null;
+    const out = () => { if (!outGain && ctx) { outGain = ctx.createGain(); outGain.connect(ctx.destination); } return outGain || ctx.destination; };
+    function fadeOutEnd() {
+      if (!ctx || !outGain || !playing.size) return;
+      const end = nextAt, g = outGain.gain, t0 = Math.max(ctx.currentTime, end - 0.03);
+      try { g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(1, t0); g.linearRampToValueAtTime(0, end); g.setValueAtTime(0, end + 0.005); g.linearRampToValueAtTime(1, end + 0.06); } catch (e) { /* no fade */ }
+      if (outRs) outRs.reset();
+    }
 
     const set = (s) => {
       if (state === s) return;
@@ -278,7 +299,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       const buf = ctx.createBuffer(1, f.length, ctx.sampleRate);
       buf.copyToChannel(f, 0);
       const src = ctx.createBufferSource();
-      src.buffer = buf; src.connect(ctx.destination); src.start(at);
+      src.buffer = buf; src.connect(out()); src.start(at);
       nextAt = at + buf.duration;
       playing.add(src);
       voiced = false;
@@ -289,6 +310,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       if (o.onInterrupted) o.onInterrupted();
       playing.forEach((s) => { try { s.onended = null; s.stop(); } catch (e) { /* stopped */ } });
       playing.clear(); nextAt = 0; if (outRs) outRs.reset();
+      if (outGain) { try { outGain.gain.cancelScheduledValues(ctx.currentTime); outGain.gain.setValueAtTime(1, ctx.currentTime); } catch (e) { /* fine */ } }
       if (micOn && !ending) set('listening');
     }
     // the question was heard but nothing came back: "Go ahead and answer now." once per question (it always unsticks the model)
@@ -400,7 +422,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       if (!ctx || ending) return 0;
       if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* below */ } }
       const src = ctx.createBufferSource();
-      src.buffer = buf; src.playbackRate.value = rate || 1; src.connect(ctx.destination);
+      src.buffer = buf; src.playbackRate.value = rate || 1; src.connect(out());
       const at = Math.max(ctx.currentTime + (lead || 0.02), nextAt);
       src.start(at); nextAt = at + buf.duration / (rate || 1);
       playing.add(src);
@@ -477,7 +499,7 @@ registerProcessor("pcm-tap", PcmTap);`;
           audio: playPcm,
           interrupted: interrupt,
           toolReplied: () => { toolReplyAt = Date.now(); },
-          turnComplete: () => { touch(); if (askEnd) silentAt = Date.now(); if (introWake) introWake(); if (state === 'thinking' && !playing.size) set('listening'); if (o.onTurnComplete) o.onTurnComplete(); },
+          turnComplete: () => { touch(); fadeOutEnd(); if (askEnd) silentAt = Date.now(); if (introWake) introWake(); if (state === 'thinking' && !playing.size) set('listening'); if (o.onTurnComplete) o.onTurnComplete(); },
           tool: (name) => { if (askEnd && !firstTool) firstTool = Date.now(); toolCount++; if (o.onTool) o.onTool(name); },
           search,
           call: (name, args) => search(name, 'page', () => (o.onCall ? o.onCall(name, args) : null)),
@@ -530,7 +552,7 @@ registerProcessor("pcm-tap", PcmTap);`;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.WebSocket) throw new TalkError('unsupported', 'this browser cannot hold a live voice conversation');
-        ctx = new AC(); outRs = null;
+        ctx = new AC(); outRs = null; outGain = null;
         const resumed = ctx.resume();
         if (!clipReady.has(clipName(style.voice, lang))) resumed.then(chime);
         let micOpened; const micAsked = new Promise((r) => { micOpened = r; });
