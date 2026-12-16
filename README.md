@@ -13,6 +13,11 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v131 — no noise after the voice finishes
+- **Live voice (Talk to Plutus):** everything the guide says now plays through one gain node that fades out over the last 30 ms of each answer (`fadeOutEnd()` in `js/talk.js`), so the last stretch no longer stops mid-wave with a click or burst. The audio decoder also carries a spare byte from one chunk to the next: a chunk with an odd number of bytes used to shift every later sample by one byte, which plays as loud noise.
+- **Spoken answers and the welcome (Worker /speak and /live-clip):** each clip now has a 15 ms fade at both ends (`trimPcm()`), and the cached welcome clips move to `live-clip/v5/`. **Needs the Worker redeployed.**
+- Cache `plutus-v164`, assets `?v=164`.
+
 ### What changed in v130
 - "from the company’s filings" removed from the page: the statement headers now read "Consolidated figures in ₹ crore", the Business Model footnote reads "… reported figures", the shareholding note "source: screener.in." and the Efficiency & Returns source "screener.in".
 - Cache `plutus-v163`, assets `?v=163`.
