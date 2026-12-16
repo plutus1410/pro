@@ -287,12 +287,28 @@ registerProcessor("pcm-tap", PcmTap);`;
     };
     const touch = () => { lastActive = Date.now(); };
 
+    // v132: the voice model sometimes sends a short burst of clipped noise (full-scale, hiss-like) at the end of an
+    // answer — the "strange sound" after Plutus stops talking. Such stretches are silenced (with short fades), speech
+    // never reaches full scale with that much hiss, so it is left alone.
+    function quietBursts(int16) {
+      const W = 480, n = int16.length; let out = null;
+      for (let i = 0; i < n; i += W) {
+        const e = Math.min(n, i + W); let m = 0, z = 0, p = 0;
+        for (let k = i; k < e; k++) { const x = int16[k]; const ax = x < 0 ? -x : x; if (ax > m) m = ax; if ((x >= 0) !== (p >= 0)) z++; p = x; }
+        if (m >= 30500 && z / (e - i) >= 0.1) {
+          if (!out) out = Int16Array.from(int16);
+          for (let k = i; k < e; k++) out[k] = 0;
+          const f0 = Math.max(0, i - 48); for (let k = f0; k < i; k++) out[k] = Math.round(out[k] * (i - k) / 48);
+        }
+      }
+      return out || int16;
+    }
     function playPcm(int16) {
       if (!ctx || ending) return;
       touch();
       if (askEnd) { if (o.onMetric) o.onMetric({ firstAudioMs: Date.now() - askEnd, firstToolMs: firstTool ? firstTool - askEnd : null, tools: toolCount }); askEnd = 0; firstTool = 0; toolCount = 0; }
       if (!outRs) outRs = new Resampler(OUT_RATE, ctx.sampleRate);
-      const f = outRs.process(pcm16ToFloat32(int16));
+      const f = outRs.process(pcm16ToFloat32(quietBursts(int16)));
       if (!f.length) return;
       const at = Math.max(ctx.currentTime + 0.02, nextAt);
       if (at > nextAt + 1e-4) { const m = Math.min(f.length, Math.floor(ctx.sampleRate * 0.003)); for (let i = 0; i < m; i++) f[i] *= i / m; }   // a new stretch: 3 ms fade-in, no click
