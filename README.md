@@ -13,6 +13,13 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v128 — Ask Plutus reads the stock page
+- **Ask Plutus now answers from everything on the stock page**, not only the annual report and con calls. Each question is matched against passages built fresh from the page (`PlutusApp.pageFacts()` in `js/app.js`): every Key Numbers card (value, note, industry median, what it means), every Business Metrics card (value, period, change, source quote), each Efficiency & Returns ratio year by year, every line of the Profit & Loss / Balance Sheet / Cash Flows tables, shareholding, peers, strengths & weaknesses, trajectory and the business model. Up to 4 matching page passages go first, then the report and con-call passages (16 in all).
+- The Worker's answer rules treat "Stock page" passages as valid sources ("the stock page"), and the "excerpts don't explain this" reply is used only when nothing, page included, covers the question. **Needs the Worker redeployed** for this rule (without it, page passages are still sent but the old wording may appear).
+- Talk to Plutus (live voice) gets the page's Key Numbers, Business Metrics and Efficiency & Returns in its brief.
+- Sources under an answer say "This stock page" for page passages. Question box: "Ask about this stock, its annual report or con calls…".
+- Cache `plutus-v161`, assets `?v=161`.
+
 ### What changed in v127
 - **Statement tables stay even:** screener.in puts a line's explanation in a hidden tooltip inside the label (e.g. "CFO/EBITDA" + "Share of operating profit converting into cash: CFO (before tax) / Operating Profit"). Plutus was reading both as the label, so the long label widened the first column and pushed the years out of line. Now the label is just "CFO/EBITDA", with an (i) that shows screener's explanation on hover / tap.
 - The line-item column has a fixed width (220 px; 150 px on phones) in all three tables, so the years line up from table to table and a long label wraps instead of stretching the column.
