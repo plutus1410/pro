@@ -2869,7 +2869,7 @@
         return `<tr class="${o.strong ? 'fs-strong' : ''}${o.sub ? ' fs-derived' : ''}"><th scope="row">${lab}${info}</th>${cells}</tr>`;
       }).join('');
       return `<div class="fs-st" data-sec="${key}">
-        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore · screener.in, from the company’s filings</span></div>
+        <div class="fs-head"><h3>${title}</h3><span>${S.con ? 'Consolidated' : 'Standalone'} figures in ₹ crore</span></div>
         <div class="fs-scroll"><table class="fs-t"><thead><tr><th scope="col"></th>${t.labels.map((l, i) => `<th scope="col"${i === t.labels.length - 1 ? ' class="fs-last"' : ''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       </div>`;
     };
@@ -2942,7 +2942,7 @@
         ${(rev || costs) ? `<div class="bm-sources">${rev}${costs}</div>` : ''}
         ${m.scrStatements && m.scrStatements.pl && m.scrStatements.pl.order ? scrStatementsHTML(m) : income}
         ${edge}
-        <p class="hold-foot bm-foot">${b ? 'AI summary of public information · income statement, balance sheet and cash flow: reported figures (screener.in, from the company’s filings)' : 'From the company’s description and reported figures (screener.in, from the company’s filings)'}</p>
+        <p class="hold-foot bm-foot">${b ? 'AI summary of public information · income statement, balance sheet and cash flow: reported figures' : 'From the company’s description and reported figures'}</p>
       </div>`;
     wireStatements(w, m);
     const mb = w.querySelector('.bm-more');
@@ -3147,7 +3147,7 @@
     const rows = SHP_KEYS.filter(([k]) => per.rows[k] && per.rows[k].some((v) => isNum(v) && v > 0))
       .map(([k, l]) => ({ label: l + ' %', cells: per.rows[k].map((v) => (isNum(v) ? (v * 100).toFixed(2) + '%' : '—')) }));
     if (per.holders && per.holders.some(isNum)) rows.push({ label: 'No. of shareholders', cells: per.holders.map((v) => (isNum(v) ? Math.round(v).toLocaleString('en-IN') : '—')) });
-    return ntHTML(per.dates, rows, yearly ? 'Shareholding pattern · yearly' : 'Shareholding pattern · quarterly', 'Holding as a share of all shares; source: screener.in (from the company’s filings).');
+    return ntHTML(per.dates, rows, yearly ? 'Shareholding pattern · yearly' : 'Shareholding pattern · quarterly', 'Holding as a share of all shares; source: screener.in.');
   }
   // v22: Efficiency & Returns — every ratio in the drop-down, year by year
   function effTableHTML(m) {
@@ -3520,7 +3520,7 @@
       // ROE: the shareholders' profit (after the minority's share) over the shareholders' equity — the way screener.in measures it
       roe: ret(A0.niOwners || A0.netIncome, A0.equity), roa: ret(A0.netIncome, A0.totalAssets) };
   }
-  const SCR_SRC = 'screener.in (from the company’s filings)', CALC_SRC = (m) => (m.dataSource === 'screener' ? 'calculated from the yearly statements (screener.in figures)' : 'calculated from the yearly statements on Yahoo Finance');
+  const SCR_SRC = 'screener.in', CALC_SRC = (m) => (m.dataSource === 'screener' ? 'calculated from the yearly statements (screener.in figures)' : 'calculated from the yearly statements on Yahoo Finance');
   function effSeries(m, key) {
     const scr = state.effScr, C = effCalc(m);
     // one label style for both sources (screener's "Mar 2015" → "FY15", as in the other charts)
