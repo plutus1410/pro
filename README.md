@@ -13,6 +13,16 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v130
+- "from the company’s filings" removed from the page: the statement headers now read "Consolidated figures in ₹ crore", the Business Model footnote reads "… reported figures", the shareholding note "source: screener.in." and the Efficiency & Returns source "screener.in".
+- Cache `plutus-v163`, assets `?v=163`.
+
+### What changed in v129 — the voice no longer reads its own instructions
+- Ask Plutus's opening words ("Hi, how can I help?") and spoken answers were made with the speaking style written in front of the words ("Say this warmly and clearly, at a natural unhurried pace … as a well-educated Indian speaker would:"). The newer Gemini TTS models (gemini-3.8-flash-tts and lite) speak every word they are given, so visitors heard that instruction as the opening line.
+- Now the words to speak are the only text sent; the style goes in `systemInstruction` (`ttsBodies()` in `worker/worker.js`), and a model that refuses that gets the plain words alone. Only the 2.5 preview TTS models, which treat a leading instruction as direction, still get it in the text. Same change in `scripts/live_clips.py` (the welcome-clip GitHub Action).
+- The Worker's cached welcome clips move to `live-clip/v4/`, so the old clips with the instruction spoken are never served again. **Needs the Worker redeployed.**
+- Cache `plutus-v162`, assets `?v=162`.
+
 ### What changed in v128 — Ask Plutus reads the stock page
 - **Ask Plutus now answers from everything on the stock page**, not only the annual report and con calls. Each question is matched against passages built fresh from the page (`PlutusApp.pageFacts()` in `js/app.js`): every Key Numbers card (value, note, industry median, what it means), every Business Metrics card (value, period, change, source quote), each Efficiency & Returns ratio year by year, every line of the Profit & Loss / Balance Sheet / Cash Flows tables, shareholding, peers, strengths & weaknesses, trajectory and the business model. Up to 4 matching page passages go first, then the report and con-call passages (16 in all).
 - The Worker's answer rules treat "Stock page" passages as valid sources ("the stock page"), and the "excerpts don't explain this" reply is used only when nothing, page included, covers the question. **Needs the Worker redeployed** for this rule (without it, page passages are still sent but the old wording may appear).
