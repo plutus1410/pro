@@ -13,6 +13,11 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v133 — desktop answers like the phone
+- **Why desktop differed:** on a phone the browser asks for the microphone with a big pop-up, so the live guide (Gemini Live) starts and answers at once, out loud. On a desktop the mic prompt is small, often blocked or never answered, so the live line failed (or waited up to 45 s) and typed questions went to the older document-only answer path instead — a different, slower answer.
+- **Now:** if there's no microphone (blocked, none plugged in, or the prompt not answered), the live conversation still goes ahead without it (`allowNoMic` in `js/talk.js`): typed questions go to the same live guide, which answers out loud, exactly as on the phone. The panel says "Ready — type below". Typing while the mic prompt is still waiting stops the wait at once (`skipMic()`), and a question typed while the line is still opening waits for it (up to 20 s) instead of going to the older path.
+- Cache `plutus-v166`, assets `?v=166`.
+
 ### What changed in v132 — the burst of noise after the voice
 - Measured on the live Worker: the welcome clip ("Hi, how can I help?", 1.37 s) ended with about 0.2 s of clipped, full-scale noise after the last word — Gemini's text-to-speech sometimes adds this, and the live voice can too. That was the strange sound once Plutus stopped talking.
 - **Worker (/speak answers and the welcome clips):** `trimPcm()` now cuts any full-scale, hiss-like burst (peak ≥ 30,500 with a high zero-crossing rate) off the end before trimming silence and fading. Cached welcome clips move to `live-clip/v6/`. **Needs the Worker redeployed.**
