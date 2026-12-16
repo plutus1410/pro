@@ -13,6 +13,12 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v132 — the burst of noise after the voice
+- Measured on the live Worker: the welcome clip ("Hi, how can I help?", 1.37 s) ended with about 0.2 s of clipped, full-scale noise after the last word — Gemini's text-to-speech sometimes adds this, and the live voice can too. That was the strange sound once Plutus stopped talking.
+- **Worker (/speak answers and the welcome clips):** `trimPcm()` now cuts any full-scale, hiss-like burst (peak ≥ 30,500 with a high zero-crossing rate) off the end before trimming silence and fading. Cached welcome clips move to `live-clip/v6/`. **Needs the Worker redeployed.**
+- **Live voice (`js/talk.js`):** each audio chunk is checked in 20 ms windows and any such burst is silenced (`quietBursts()`); speech never reaches full scale with that much hiss, so it is untouched.
+- Cache `plutus-v165`, assets `?v=165`.
+
 ### What changed in v131 — no noise after the voice finishes
 - **Live voice (Talk to Plutus):** everything the guide says now plays through one gain node that fades out over the last 30 ms of each answer (`fadeOutEnd()` in `js/talk.js`), so the last stretch no longer stops mid-wave with a click or burst. The audio decoder also carries a spare byte from one chunk to the next: a chunk with an odd number of bytes used to shift every later sample by one byte, which plays as loud noise.
 - **Spoken answers and the welcome (Worker /speak and /live-clip):** each clip now has a 15 ms fade at both ends (`trimPcm()`), and the cached welcome clips move to `live-clip/v5/`. **Needs the Worker redeployed.**
