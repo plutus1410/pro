@@ -250,7 +250,7 @@
           <div class="st-step-h"><span class="st-sn" aria-hidden="true">1</span><h2 id="stEditH">What you own</h2><span class="st-count" id="stCount"></span>
             <div class="st-step-links"><label class="st-link" tabindex="0" role="button" id="stCsvL">Import CSV<input type="file" id="stCsv" accept=".csv,text/csv" hidden /></label><button type="button" class="st-link" id="stMf" aria-expanded="false">Add a mutual fund</button><button type="button" class="st-link" id="stDemo">Sample portfolio</button></div></div>
           <div class="st-add">
-            <div class="st-search"><svg class="st-sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stQ" type="text" autocomplete="off" spellcheck="false" placeholder="Search a stock you own — e.g. HDFC Bank" aria-label="Search a stock you own" /><ul class="suggest" id="stSug" role="listbox"></ul></div>
+            <div class="st-search"><svg class="st-sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stQ" type="text" autocomplete="off" spellcheck="false" placeholder="Search a stock — e.g. HDFC Bank" aria-label="Search a stock you own" /><ul class="suggest" id="stSug" role="listbox"></ul></div>
             <div class="st-seg" id="stMode" role="radiogroup" aria-label="Enter as"><button type="button" class="on" data-m="amt" role="radio" aria-checked="true">₹ value</button><button type="button" data-m="qty" role="radio" aria-checked="false">Shares</button></div>
             <label class="st-minput st-addamt"><span id="stAmtPre">₹</span><input id="stAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="1,00,000" aria-label="Value" /></label>
             <button type="button" class="sx-run st-addbtn" id="stAdd">Add</button>
@@ -497,28 +497,145 @@
   }
 
   /* ---------------------------------------------------------------- mutual funds */
+  /* v134: fund search. Searches the list of every live scheme (data/risk/mf-schemes.json, refreshed by the stress test
+     data workflow) right in the browser, so it forgives typos, missing spaces, short forms and old fund names.
+     If that list can't be loaded, it falls back to mfapi.in's own search, re-ranked the same way. */
+  const MF_ALIAS = {
+    ppfas: ['parag parikh'], pp: ['parag parikh'],
+    // old fund names that changed after SEBI's 2018 re-categorisation and later renames
+    frontline: ['frontline', 'large cap'], prima: ['prima', 'mid cap'], sterling: ['sterling', 'value'],
+    emerging: ['emerging', 'mid cap', 'large and mid'], top: ['top', 'large cap'],
+    pru: ['prudential'], icicipru: ['icici prudential'],
+    absl: ['aditya birla sun life'],
+    mosl: ['motilal oswal'],
+    idfc: ['bandhan', 'idfc'], reliance: ['nippon india', 'reliance'], lt: ['hsbc', 'l and t'], 'l&t': ['hsbc', 'l and t'],
+    principal: ['sundaram', 'principal'], boi: ['bank of india'], 'boi axa': ['bank of india'], kmf: ['kotak'],
+    hdfcmf: ['hdfc'], sbimf: ['sbi'], franklin: ['franklin india', 'franklin'], templeton: ['franklin', 'templeton'],
+    bluechip: ['bluechip', 'large cap'], elss: ['elss', 'tax saver'], taxsaver: ['tax saver', 'elss'], tax: ['tax', 'elss'],
+    fof: ['fund of fund', 'fof'], psu: ['psu'], nasdaq: ['nasdaq'], us: ['us', 'u s'],
+    dir: ['direct'], reg: ['regular'], gr: ['growth'], div: ['idcw', 'dividend'], dividend: ['idcw', 'dividend'],
+  };
+  const MF_STOP = new Set(['fund', 'funds', 'plan', 'option', 'scheme', 'the', 'of', 'mf', 'mutual', 'and', 'opt']);
+  const MF_PLAN = new Set(['direct', 'regular', 'growth', 'idcw', 'dividend', 'bonus', 'payout', 'reinvestment']);
+  const mfNorm = (x) => String(x || '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(mid|small|large|flexi|multi|micro|mega|focused)cap\b/g, '$1 cap').replace(/\bnifty(\d+)\b/g, 'nifty $1')
+    .replace(/\bsensex(\d*)\b/g, 'sensex $1').replace(/\s+/g, ' ').trim();
+  function editWithin(a, b, k) {           // is the edit distance (with swaps) between a and b at most k?
+    if (Math.abs(a.length - b.length) > k) return false;
+    let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur.push(v); if (v < best) best = v;
+      }
+      if (best > k) return false;
+      prev2 = prev; prev = cur;
+    }
+    return prev[b.length] <= k;
+  }
+  const mfPrep = (code, name) => { const n = mfNorm(name); return { code: String(code), name, n, toks: n.split(' '), compact: n.replace(/ /g, '') }; };
+  let mfIndexP = null;
+  function mfIndex() {                     // → [{code, name, n, toks, compact}] or null
+    if (!mfIndexP) mfIndexP = (async () => {
+      try { const j = await siteJSON('mf-schemes.json'); if (j && Array.isArray(j.s) && j.s.length > 1000) return j.s.map(([c, n]) => mfPrep(c, n)); } catch (e) { /* fall through */ }
+      try {                                // no list in the repo yet: build it from mfapi.in's full list, once a week
+        const KEY = 'plutus.mf.idx.v1'; let rows = null;
+        try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < 7 * 864e5) rows = c.s; } catch (e) { /* ignore */ }
+        if (!rows) {
+          const all = await fetch(viaWorker('https://api.mfapi.in/mf')).then(okJSON);
+          rows = all.filter((x) => x.isinGrowth || x.isinDivReinvestment).map((x) => [x.schemeCode, String(x.schemeName).replace(/\s+/g, ' ').trim()]);
+          try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), s: rows })); } catch (e) { /* storage full: fine */ }
+        }
+        if (rows && rows.length > 1000) return rows.map(([c, n]) => mfPrep(c, n));
+      } catch (e) { /* fall back to the API search */ }
+      mfIndexP = null; return null;
+    })();
+    return mfIndexP;
+  }
+  const MF_REWRITE = [[/\btop 100\b/, 'large cap'], [/\bemerging bluechip\b/, 'large and mid cap'], [/\bemerging equity\b/, 'mid cap'],
+    [/\bfrontline equity\b/, 'large cap'], [/\bsterling value\b/, 'value'], [/\bvalue discovery\b/, 'value'], [/\bequity savings\b/, 'equity savings']];
+  function mfQuery(raw) {                  // the words to look for, each with its alternatives
+    let n = mfNorm(raw); for (const [re, to] of MF_REWRITE) n = n.replace(re, to);
+    const words = n.split(' ').filter(Boolean), q = [], plan = new Set();
+    for (const w of words) {
+      const alts = MF_ALIAS[w] ? [...new Set([w, ...MF_ALIAS[w]])] : [w];
+      if (MF_PLAN.has(w) || ['dir', 'reg', 'gr', 'div'].includes(w)) { alts.forEach((a) => MF_PLAN.has(a) && plan.add(a)); continue; }
+      if (MF_STOP.has(w)) continue;
+      q.push(alts);
+    }
+    return { q, plan, words };
+  }
+  function mfTokScore(alt, f) {            // how well one word (or phrase) matches a fund name
+    if (alt.includes(' ')) return f.compact.includes(alt.replace(/ /g, '')) ? 3 : 0;
+    let best = 0;
+    for (const t of f.toks) {
+      if (t === alt) return 3;
+      if (alt.length >= 2 && t.startsWith(alt)) best = Math.max(best, alt.length >= 3 ? 2.4 : 1.6);
+      else if (alt.length >= 4 && t.length >= 3 && (t[0] === alt[0] || t[1] === alt[1]) && editWithin(alt, t, alt.length >= 8 ? 2 : 1)) best = Math.max(best, 1.4);
+    }
+    if (!best && alt.length >= 4 && f.compact.includes(alt)) best = 1.8;   // "paragparikh", "midcap150"
+    return best;
+  }
+  function mfRank(list, raw, max = 15) {
+    const { q, plan } = mfQuery(raw); if (!q.length) return [];
+    const wantReg = plan.has('regular'), wantIdcw = plan.has('idcw') || plan.has('dividend');
+    const out = [];
+    for (const f of list) {
+      let sc = 0, miss = 0;
+      for (const alts of q) { let b = 0; for (const a of alts) { const v = mfTokScore(a, f); if (v > b) b = v; } if (b) sc += b; else miss++; }
+      if (miss && (q.length < 3 || miss > 1)) continue;   // every word must match (one may be off in a long query)
+      sc -= miss * 3;
+      if (q[0].some((a) => f.toks[0] === a || f.compact.startsWith(a.replace(/ /g, '')))) sc += 1.5;   // the fund house first
+      const isReg = /\bregular\b/.test(f.n), isDir = /\bdirect\b/.test(f.n), isIdcw = /\b(idcw|dividend|bonus|payout)\b/.test(f.n);
+      sc += wantReg ? (isReg ? 1.2 : isDir ? -0.6 : 0) : (isDir ? 1 : isReg ? -0.3 : 0);
+      sc += wantIdcw ? (isIdcw ? 1 : -0.4) : (isIdcw ? -0.8 : /\bgrowth\b/.test(f.n) ? 0.6 : 0);
+      for (const p of plan) if (!['direct', 'regular', 'idcw', 'dividend'].includes(p) && f.toks.includes(p)) sc += 0.4;
+      if (/\b(etf|fund of funds?|fof)\b/.test(f.n) && !q.some((a) => a.some((x) => /etf|fof|fund of/.test(x)))) sc -= 0.5;
+      sc -= f.n.length * 0.004;
+      out.push([sc, f]);
+    }
+    out.sort((a, b) => b[0] - a[0]);
+    return out.slice(0, max).map((x) => x[1]);
+  }
+  async function mfSearch(raw) {
+    const idx = await mfIndex();
+    if (idx) return mfRank(idx, raw);
+    // fallback: ask mfapi.in a few ways (it only matches exact text), then rank what comes back
+    const { q, words } = mfQuery(raw); const tries = new Set([raw.trim()]);
+    if (q.length) { tries.add(q.map((a) => a[a.length - 1]).join(' ')); tries.add(q[0][q[0].length - 1]); if (q[0].length > 1) tries.add(q[0][1]); }
+    if (words[0]) tries.add(words[0]);
+    const seen = new Map();
+    await Promise.all([...tries].filter((t) => t.length >= 2).slice(0, 4).map(async (t) => {
+      try { const j = await mfFetch(`search?q=${encodeURIComponent(t)}`); (j || []).forEach((f) => seen.set(String(f.schemeCode), mfPrep(f.schemeCode, f.schemeName))); } catch (e) { /* skip */ }
+    }));
+    return mfRank([...seen.values()], raw);
+  }
   function wireMf() {
     const q = $('#stMfQ'), ul = $('#stMfSug'); let t = null, seq = 0, act = -1;
-    const rank = (n) => (/direct/i.test(n) ? 2 : 0) + (/growth/i.test(n) ? 1 : 0) - (/idcw|dividend|bonus/i.test(n) ? 1 : 0);
     const choose = (li) => { ul.classList.remove('open'); mfModal(li.dataset.code, li.dataset.n); };
+    q.addEventListener('focus', () => { mfIndex(); }, { once: true });   // start loading the list early
     q.addEventListener('keydown', (e) => {
       const items = $$('li[data-code]', ul); if (!ul.classList.contains('open') || !items.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; items.forEach((li, i) => li.classList.toggle('active', i === act)); items[act].scrollIntoView({ block: 'nearest' }); }
-      else if (e.key === 'Enter' && act >= 0) { e.preventDefault(); choose(items[act]); }
+      else if (e.key === 'Enter' && (act >= 0 || items.length)) { e.preventDefault(); choose(items[Math.max(0, act)]); }
       else if (e.key === 'Escape') ul.classList.remove('open');
     });
     q.addEventListener('input', () => {
-      clearTimeout(t); const s = q.value.trim(); if (s.length < 3) { ul.classList.remove('open'); return; }
+      clearTimeout(t); const s = q.value.trim(); if (s.length < 2) { ul.classList.remove('open'); return; }
       t = setTimeout(async () => {
-        const my = ++seq; let j = [];
-        try { j = await mfFetch(`search?q=${encodeURIComponent(s)}`); } catch (e) { j = []; }
+        const my = ++seq;
+        if (!ul.classList.contains('open')) { ul.innerHTML = '<li class="s-info">Searching funds…</li>'; ul.classList.add('open'); }
+        let list = [];
+        try { list = await mfSearch(s); } catch (e) { list = []; }
         if (my !== seq) return;
-        const words = s.toLowerCase().split(/\s+/).filter(Boolean);
-        const mark = (x) => esc(x).replace(new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi'), '<mark>$1</mark>');
-        const list = (j || []).slice().sort((a, b) => rank(b.schemeName) - rank(a.schemeName)).slice(0, 15);
-        ul.innerHTML = list.map((f, i) => { const [name, ...rest] = String(f.schemeName).split(/\s+-\s+/); return `<li role="option" data-i="${i}" data-code="${esc(f.schemeCode)}" data-n="${esc(f.schemeName)}"><span class="s-main"><span class="s-name">${mark(name)}</span>${rest.length ? `<span class="s-sub">${esc(rest.join(' · '))}</span>` : ''}</span></li>`; }).join('') || '<li class="s-info">No fund matches that name.</li>';
+        const { q: qq } = mfQuery(s); const hits = [...new Set(qq.flat().flatMap((a) => a.split(' ')).filter((w) => w.length >= 2))];
+        const mark = (x) => hits.length ? esc(x).replace(new RegExp(`\\b(${hits.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi'), '<mark>$1</mark>') : esc(x);
+        ul.innerHTML = list.map((f, i) => { const [name, ...rest] = String(f.name).split(/\s+-\s+/); return `<li role="option" data-i="${i}" data-code="${esc(f.code)}" data-n="${esc(f.name)}"><span class="s-main"><span class="s-name">${mark(name)}</span>${rest.length ? `<span class="s-sub">${esc(rest.join(' · '))}</span>` : ''}</span></li>`; }).join('') || '<li class="s-info">No fund matches that. Try the fund house and the fund type, e.g. "hdfc mid cap".</li>';
         ul.classList.add('open'); act = -1;
-      }, 300);
+      }, 160);
     });
     ul.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-code]'); if (!li) return; e.preventDefault(); choose(li); });
     q.addEventListener('blur', () => setTimeout(() => ul.classList.remove('open'), 150));
