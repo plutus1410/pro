@@ -1,0 +1,152 @@
+{
+ "symbol": "ADANIPOWER.NS",
+ "bundle": "k3:00e88876ed1b809263fb",
+ "made": "2026-12-17T12:08:04.152Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Installed Capacity",
+   "value": "18330",
+   "unit": "MW",
+   "period": "H1 FY27",
+   "segment": "",
+   "change": "up 27% YoY",
+   "quote": "Installed Capacity 18,330 MW +27% YoY",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "Locked-in Capacity",
+   "value": "23720",
+   "unit": "MW",
+   "period": "by FY32",
+   "segment": "",
+   "change": "up 31% YoY",
+   "quote": "Locked-in Capacity 23,720 MW +31% YoY",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "Operating Capacity",
+   "value": "14640",
+   "unit": "MW",
+   "period": "H1 FY27",
+   "segment": "",
+   "change": "up 79% YoY",
+   "quote": "Operating Capacity 14,640 MW +79% YoY",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "RoCE",
+   "value": "21.7",
+   "unit": "%",
+   "period": "Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "21.7% RoCE Sep ‘26 (TTM)",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "RoE",
+   "value": "26.5",
+   "unit": "%",
+   "period": "Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "26.5% RoE Sep’26 (TTM)",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "Gross Assets",
+   "value": "153",
+   "unit": "₹ thousand crore",
+   "period": "Sep 2026",
+   "segment": "",
+   "change": "",
+   "quote": "₹153k Cr Gross Assets Sep’26",
+   "source": 4,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "Plant Load Factor",
+   "value": "70.1",
+   "unit": "%",
+   "period": "Q2 FY27",
+   "segment": "",
+   "change": "up from 62.8% in quarter 2 FY26",
+   "quote": "Plant load factor increased to 70.1% in quarter 2 FY27 from 62.8% in quarter 2 FY26.",
+   "source": 19,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 5
+  },
+  {
+   "name": "Consolidated Sales Volume",
+   "value": "26.4",
+   "unit": "billion units",
+   "period": "Q2 FY27",
+   "segment": "",
+   "change": "expanded by 11.5%",
+   "quote": "Consolidated sales volume expanded by 11.5% to 26.4 billion units in Quarter 2 FY27",
+   "source": 19,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 5
+  },
+  {
+   "name": "Water Intensity",
+   "value": "2.13",
+   "unit": "m3/MWh",
+   "period": "FY26",
+   "segment": "",
+   "change": "",
+   "quote": "Water intensity (Specific water consumption) of 2.13 m3/MWh",
+   "source": 17,
+   "doc": "Annual report · FY2026",
+   "page": 35
+  },
+  {
+   "name": "Ash Utilisation",
+   "value": "113",
+   "unit": "%",
+   "period": "FY26",
+   "segment": "",
+   "change": "",
+   "quote": "113% ash utilisation",
+   "source": 17,
+   "doc": "Annual report · FY2026",
+   "page": 35
+  },
+  {
+   "name": "PPA Tariff Realization",
+   "value": "5.93",
+   "unit": "₹ per unit",
+   "period": "Q1 FY27",
+   "segment": "",
+   "change": "up 8%",
+   "quote": "tariff realization under PPA improved by 8% to INR5.93 per unit",
+   "source": 23,
+   "doc": "Aug 2026 earnings call · Q1 FY2027",
+   "page": 5
+  },
+  {
+   "name": "Merchant and Short-term Realization",
+   "value": "7.04",
+   "unit": "₹ per unit",
+   "period": "Q1 FY27",
+   "segment": "Merchant",
+   "change": "improved by 13%",
+   "quote": "merchant and short-term realization improved by 13% to INR7.04 per unit",
+   "source": 23,
+   "doc": "Aug 2026 earnings call · Q1 FY2027",
+   "page": 5
+  }
+ ]
+}
