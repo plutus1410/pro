@@ -13,6 +13,12 @@ A futuristic dashboard (light mode by default, dark mode one tap away) that turn
 
 The home page's **Try** chips are 3 Indian (Reliance, TCS, HDFC Bank) and 3 US (Apple, Microsoft, NVIDIA) companies. Search favours Indian listings (NSE, then BSE), marked with an IN tag, and matches on the **company name** (not the ticker).
 
+### What changed in v134 — fund search, stress test on phones, screener spacing
+- **Add a mutual fund** now searches a list of every live scheme in the browser, so it finds funds even with typos ("paarg parikh"), missing spaces ("midcap", "paragparikh"), short forms (PPFAS, ABSL, ICICI Pru, dir / reg / gr) and old names (Axis Bluechip → Axis Large Cap, Reliance → Nippon India, IDFC → Bandhan, Franklin Prima → Franklin India Mid Cap). Direct · Growth plans come first unless you type "regular" or "IDCW".
+- The list lives in `data/risk/mf-schemes.json` and is refreshed by the **Build stress test data** workflow (`scripts/build_mf_index.py`). Until that file exists, the page builds the list once from mfapi.in through the Worker and keeps it for a week.
+- Stress test on phones: Import CSV · Add a mutual fund · Sample portfolio no longer overlap; they're a row of three buttons.
+- Screener: more space above **Show more** under the ready-made screens (it was touching the cards on phones).
+
 ### What changed in v133 — desktop answers like the phone
 - **Why desktop differed:** on a phone the browser asks for the microphone with a big pop-up, so the live guide (Gemini Live) starts and answers at once, out loud. On a desktop the mic prompt is small, often blocked or never answered, so the live line failed (or waited up to 45 s) and typed questions went to the older document-only answer path instead — a different, slower answer.
 - **Now:** if there's no microphone (blocked, none plugged in, or the prompt not answered), the live conversation still goes ahead without it (`allowNoMic` in `js/talk.js`): typed questions go to the same live guide, which answers out loud, exactly as on the phone. The panel says "Ready — type below". Typing while the mic prompt is still waiting stops the wait at once (`skipMic()`), and a question typed while the line is still opening waits for it (up to 20 s) instead of going to the older path.
