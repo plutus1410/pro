@@ -2,6 +2,7 @@ name: Build stress test data
 
 # The data behind the Stress test page (data/risk/): 20+ years of daily returns for every Nifty 500 stock, the
 # market, sector indices, USD/INR and crude. Runs every weekday evening after the close (about 10–20 minutes).
+# Also refreshes data/risk/mf-schemes.json, the list of live mutual funds behind "Add a mutual fund".
 # First time: Actions → "Build stress test data" → Run workflow.
 on:
   workflow_dispatch:
@@ -44,6 +45,10 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r scripts/requirements.txt
+
+      - name: Mutual fund list for the fund search
+        continue-on-error: true
+        run: python scripts/build_mf_index.py
 
       - name: Build
         env:
