@@ -571,4 +571,4 @@ body.on-home .home-nav a:hover, body.on-home .home-nav a:focus-visible, body.on-
 .sx-more:hover span { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { .sx-cards.sx-all .sx-card.sx-extra { animation: none; } .sx-more span { transition: none; } }
 /* v106: Show more → / Show less ← centred under the cards */
-.sx-more { display: flex; margin: 16px auto 4px; }
+.sx-more { display: flex; margin: 28px auto 4px; } /* v134: more room above Show more */

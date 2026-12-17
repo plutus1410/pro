@@ -689,7 +689,13 @@ table.st-open tr[data-extra] { display: table-row; }
   .st-head .st-back { order: -1; margin: 0; }
   .st-step { padding: 20px 16px; border-radius: var(--r-md); }
   .st-step-h h2 { font-size: 18px; }
-  .st-step-links { margin-left: 44px; width: 100%; }
+  /* v134: the three links become a row of equal buttons instead of wrapping into each other */
+  .st-step-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 0; width: 100%; }
+  .st-edit .st-step-links .st-link { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 6px; margin: 0; font-size: 13px; line-height: 1.2; text-align: center;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: var(--r-sm); background: color-mix(in srgb, var(--accent) 5%, var(--card-bg)); }
+  .st-edit .st-step-links .st-link:hover { text-decoration: none; }
+  .st-edit .st-step-links .st-link[aria-expanded="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  .st-step-h .st-count { margin-left: auto; }
   .st-edit .st-seg { flex: none; }
   .st-edit .st-addbtn { flex: 1 1 100%; }
   .st-tile { padding: 12px 40px 12px 12px; gap: 4px 12px; }

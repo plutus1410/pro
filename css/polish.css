@@ -17,7 +17,10 @@
   /* text links and link-like buttons: a bigger invisible tap area; padding and the matching negative margin cancel out,
      so nothing moves */
   .topbar .brand, .topbar.has-cmp .brand { padding-block: 8px; margin-block: -8px; }
-  .foot-line a, #footLogos a, .nb-all, .cx-open, .st-link, .sx-more, .sd-why > summary { padding-block: 12px; margin-block: -12px; }
+  .foot-line a, #footLogos a, .nb-all, .cx-open, .topbar .st-link, .sd-why > summary { padding-block: 12px; margin-block: -12px; }
+  /* v134: these sit on their own lines, so a negative margin pulled them into what's above; the tap area now adds space */
+  .sx-more { padding-block: 12px; margin-top: 18px; margin-bottom: -6px; }
+  .st-edit .st-step-links .st-link { padding-block: 0; margin-block: 0; }
   .st-minput input { padding-block: 9px; margin-block: -9px; }
 
   /* small round icons: the circle stays the same size, the tap area around it grows */
