@@ -1,0 +1,152 @@
+{
+ "symbol": "AXISBANK.NS",
+ "bundle": "k3:87d3a7d3dec38eecd3a6",
+ "made": "2026-12-17T12:08:11.688Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "CASA ratio",
+   "value": "35",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "",
+   "quote": "CASA ratio at 35% | 36%, respectively",
+   "source": 4,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Cost of funds",
+   "value": "5.16",
+   "unit": "%",
+   "period": "2025-26",
+   "segment": "",
+   "change": "down 30 bps",
+   "quote": "Cost of funds 5.16% 5.46%",
+   "source": 3,
+   "doc": "Annual report · year ended 31 March 2026",
+   "page": 313
+  },
+  {
+   "name": "Net interest margin",
+   "value": "3.36",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "",
+   "quote": "Net Interest Margin (NIM) at 3.36%; and excl. of FCNR (B) impact NIM at 3.47%",
+   "source": 4,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Gross non-performing assets",
+   "value": "1.16",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "down 30 bps YOY",
+   "quote": "GNPA at 1.16% down 30 bps YOY",
+   "source": 6,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Net non-performing assets",
+   "value": "0.35",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "down 9 bps YOY",
+   "quote": "NNPA at 0.35% down 9 bps YOY",
+   "source": 6,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Common Equity Tier 1 ratio",
+   "value": "14.61",
+   "unit": "%",
+   "period": "H1FY27",
+   "segment": "",
+   "change": "accreted 23 bps to CET-1 in H1FY27",
+   "quote": "CET-1 ratio at 14.61%, accreted 23 bps to CET-1 in H1FY27",
+   "source": 6,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Capital adequacy ratio",
+   "value": "16.27",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "",
+   "quote": "capital adequacy ratio (CAR) stood at 16.27%",
+   "source": 6,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Cost to assets ratio",
+   "value": "2.14",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "declined 6 bps QOQ and 24 bps YOY",
+   "quote": "Cost to assets at 2.14%, declined 6 bps QOQ and 24 bps YOY",
+   "source": 6,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 2
+  },
+  {
+   "name": "Credit cost",
+   "value": "0.45",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "down 28 bps YOY and 18 bps QOQ",
+   "quote": "Net credit cost9 at 0.45%, down 28 bps YOY and 18 bps QOQ",
+   "source": 15,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 3
+  },
+  {
+   "name": "Provision coverage ratio",
+   "value": "70",
+   "unit": "%",
+   "period": "Q2FY27",
+   "segment": "",
+   "change": "",
+   "quote": "PCR healthy at 70%; On an aggregated basis, Coverage8 ratio at 164% up 17% YOY",
+   "source": 15,
+   "doc": "Investor presentation · Oct 2026",
+   "page": 3
+  },
+  {
+   "name": "Headcount",
+   "value": "101337",
+   "unit": "employees",
+   "period": "2025-26",
+   "segment": "",
+   "change": "decline of 3%",
+   "quote": "The Bank’s employee strength at the end of fiscal 2026 was at 101,337, which is a decline of 3%",
+   "source": 12,
+   "doc": "Annual report · year ended 31 March 2026",
+   "page": 315
+  },
+  {
+   "name": "Mutual fund assets under management",
+   "value": "91326",
+   "unit": "₹ crore",
+   "period": "as of 31 March 2026",
+   "segment": "",
+   "change": "",
+   "quote": "As at March 31, 2026, the Bank’s mutual fund Assets Under Management (AUM) stood at `91,326 crores.",
+   "source": 10,
+   "doc": "Annual report · year ended 31 March 2026",
+   "page": 331
+  }
+ ]
+}
