@@ -1,0 +1,128 @@
+{
+ "symbol": "WAAREEENER.NS",
+ "bundle": "k3:94b814d63c366362a4e5",
+ "made": "2026-12-19T14:54:09.146Z",
+ "provider": "gemini",
+ "metrics": [
+  {
+   "name": "Module Capacity - India",
+   "value": "24.2",
+   "unit": "GW",
+   "period": "Q2 FY2027",
+   "segment": "Manufacturing",
+   "change": "",
+   "quote": "24.2",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 10
+  },
+  {
+   "name": "Cell Capacity - India",
+   "value": "5.4",
+   "unit": "GW",
+   "period": "Q2 FY2027",
+   "segment": "Manufacturing",
+   "change": "",
+   "quote": "5.4",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 10
+  },
+  {
+   "name": "Module Capacity - USA",
+   "value": "1.6",
+   "unit": "GW",
+   "period": "Q2 FY2027",
+   "segment": "Manufacturing",
+   "change": "",
+   "quote": "1.6",
+   "source": 1,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 10
+  },
+  {
+   "name": "Top 10 Customers Share",
+   "value": "20.0",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "20%",
+   "source": 16,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 3
+  },
+  {
+   "name": "ROCE",
+   "value": "28.7",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "28.7%",
+   "source": 16,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 3
+  },
+  {
+   "name": "ROE",
+   "value": "24.2",
+   "unit": "%",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "",
+   "quote": "24.2%",
+   "source": 16,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 3
+  },
+  {
+   "name": "Module Order Book",
+   "value": "25.6",
+   "unit": "GW",
+   "period": "as of 26 October 2026",
+   "segment": "",
+   "change": "",
+   "quote": "25.6",
+   "source": 5,
+   "doc": "Investor presentation · Nov 2026",
+   "page": 8
+  },
+  {
+   "name": "Retail Revenue",
+   "value": "3464",
+   "unit": "₹ crore",
+   "period": "Q2 FY2027",
+   "segment": "Retail",
+   "change": "up by 252% year-on-year",
+   "quote": "Retail was around Rs. 3,464 crores in Q2, up by 252% year-on-year.",
+   "source": 21,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 5
+  },
+  {
+   "name": "Module Sales",
+   "value": "3.0",
+   "unit": "GW",
+   "period": "Q2 FY2027",
+   "segment": "",
+   "change": "up 27%",
+   "quote": "Module sales were 3 gigawatts, up 27%.",
+   "source": 21,
+   "doc": "Nov 2026 earnings call · Q2 FY2027",
+   "page": 5
+  },
+  {
+   "name": "Operating EBITDA Guidance",
+   "value": "7000",
+   "unit": "₹ crore",
+   "period": "FY27",
+   "segment": "",
+   "change": "",
+   "quote": "₹7,000 – 7,700 Cr",
+   "source": 7,
+   "doc": "Investor presentation · Aug 2026",
+   "page": 10
+  }
+ ]
+}
